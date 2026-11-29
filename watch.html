@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Watch Episode - Vidzora</title>
+
+<meta name="theme-color" content="#08080b">
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#08080b;
+    color:#fff;
+    min-height:100vh;
+}
+
+header{
+    height:65px;
+    background:#0d0d12;
+    border-bottom:1px solid #25252d;
+    display:flex;
+    align-items:center;
+    padding:0 18px;
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+.logo{
+    font-size:27px;
+    font-weight:900;
+    color:#ff1744;
+}
+
+.logo span{
+    color:#fff;
+}
+
+.back{
+    margin-left:auto;
+    background:#202027;
+    border:1px solid #33333c;
+    color:#fff;
+    padding:10px 16px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.container{
+    max-width:1050px;
+    margin:auto;
+    padding:25px 16px 50px;
+}
+
+.player-card{
+    background:#111116;
+    border:1px solid #292930;
+    border-radius:15px;
+    padding:15px;
+    overflow:hidden;
+}
+
+.video-title{
+    font-size:22px;
+    font-weight:900;
+    margin-bottom:8px;
+}
+
+.drama-title{
+    color:#999;
+    font-size:13px;
+    margin-bottom:17px;
+}
+
+.video-wrapper{
+    width:100%;
+    position:relative;
+    background:#000;
+    aspect-ratio:16/9;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.video-frame{
+    width:100%;
+    height:100%;
+    position:absolute;
+    inset:0;
+    border:0;
+    background:#000;
+}
+
+.loading{
+    text-align:center;
+    color:#aaa;
+    padding:45px 10px;
+    line-height:1.8;
+}
+
+.spinner{
+    width:35px;
+    height:35px;
+    border:4px solid #333;
+    border-top-color:#ff1744;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:0 auto 15px;
+}
+
+@keyframes spin{
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+.error{
+    display:none;
+    background:#171116;
+    border:1px solid #702033;
+    color:#ff5874;
+    text-align:center;
+    padding:25px 15px;
+    border-radius:12px;
+    line-height:1.7;
+    margin-top:20px;
+}
+
+.details{
+    background:#111116;
+    border:1px solid #292930;
+    border-radius:12px;
+    padding:17px;
+    margin-top:18px;
+}
+
+.details h3{
+    font-size:17px;
+    margin-bottom:10px;
+}
+
+.details p{
+    color:#aaa;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.home-button{
+    display:block;
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    background:#ff1744;
+    color:#fff;
+    text-align:center;
+    text-decoration:none;
+    border-radius:9px;
+    font-weight:900;
+    border:0;
+    cursor:pointer;
+    font-size:15px;
+}
+
+.home-button:active{
+    background:#d90030;
+}
+
+@media(max-width:600px){
+
+    header{
+        height:60px;
+    }
+
+    .container{
+        padding:18px 10px 40px;
+    }
+
+    .player-card{
+        padding:10px;
+    }
+
+    .video-title{
+        font-size:18px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        Vidzora<span>.</span>
+    </div>
+
+    <button class="back" onclick="goBack()">
+        ← Back
+    </button>
+
+</header>
+
+
+<div class="container">
+
+    <div id="loading" class="loading">
+
+        <div class="spinner"></div>
+
+        Loading video...
+
+    </div>
+
+
+    <div id="playerArea" style="display:none;">
+
+        <div class="player-card">
+
+            <div id="videoTitle" class="video-title">
+                Loading...
+            </div>
+
+            <div id="dramaTitle" class="drama-title">
+                VIDZORA
+            </div>
+
+            <div class="video-wrapper">
+
+                <iframe
+                    id="videoFrame"
+                    class="video-frame"
+                    src=""
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin">
+                </iframe>
+
+            </div>
+
+        </div>
+
+
+        <div class="details">
+
+            <h3>Episode Information</h3>
+
+            <p id="episodeDescription">
+                No description available.
+            </p>
+
+            <p id="episodeDuration" style="margin-top:8px;"></p>
+
+        </div>
+
+
+        <button class="home-button" onclick="goBack()">
+            ← Back to Episodes
+        </button>
+
+    </div>
+
+
+    <div id="errorBox" class="error"></div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+<script>
+
+/* =================================
+   SUPABASE CONFIGURATION
+================================= */
+
+const SUPABASE_URL =
+"https://qcqdduvrhqipcuqhlrhs.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_u2Cf_WlnX6jK6YuxNYuK9g_rYHpDo8o";
+
+
+/* =================================
+   INITIALIZE SUPABASE
+================================= */
+
+let supabaseClient = null;
+
+if(window.supabase){
+
+    supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+}
+
+
+/* =================================
+   GET URL PARAMETERS
+================================= */
+
+const params = new URLSearchParams(
+    window.location.search
+);
+
+const episodeId = params.get("episode");
+
+const dramaId = params.get("drama");
+
+
+/* =================================
+   GOOGLE DRIVE EMBED URL
+================================= */
+
+function getGoogleDriveEmbedUrl(url){
+
+    try{
+
+        if(!url){
+            return null;
+        }
+
+        const parsed = new URL(url);
+
+        const hostname = parsed.hostname.toLowerCase();
+
+        if(
+            hostname !== "drive.google.com" &&
+            hostname !== "docs.google.com"
+        ){
+            return null;
+        }
+
+        let fileId = "";
+
+        const match = parsed.pathname.match(
+            /\/file\/d\/([a-zA-Z0-9_-]+)/
+        );
+
+        if(match){
+
+            fileId = match[1];
+
+        }else{
+
+            fileId = parsed.searchParams.get("id") || "";
+
+        }
+
+        if(!fileId){
+            return null;
+        }
+
+        return (
+            "https://drive.google.com/file/d/" +
+            encodeURIComponent(fileId) +
+            "/preview"
+        );
+
+    }catch(error){
+
+        console.error("Drive URL Error:",error);
+
+        return null;
+
+    }
+
+}
+
+
+/* =================================
+   SHOW ERROR
+================================= */
+
+function showError(message){
+
+    document.getElementById("loading").style.display =
+        "none";
+
+    document.getElementById("playerArea").style.display =
+        "none";
+
+    const box = document.getElementById("errorBox");
+
+    box.textContent = message;
+
+    box.style.display = "block";
+
+}
+
+
+/* =================================
+   LOAD VIDEO
+================================= */
+
+async function loadVideo(){
+
+    try{
+
+        /* Check episode ID */
+
+        if(!episodeId){
+
+            showError(
+                "Episode not found. Please select an episode from the drama page."
+            );
+
+            return;
+
+        }
+
+
+        /* Check Supabase */
+
+        if(!supabaseClient){
+
+            showError(
+                "Unable to connect to Supabase. Please refresh the page."
+            );
+
+            return;
+
+        }
+
+
+        /* Get episode */
+
+        const {data:episode,error:episodeError} =
+            await supabaseClient
+            .from("episodes")
+            .select("*")
+            .eq("id",episodeId)
+            .maybeSingle();
+
+
+        if(episodeError){
+
+            console.error("Episode Error:",episodeError);
+
+            showError(
+                "Unable to load episode. Please try again."
+            );
+
+            return;
+
+        }
+
+
+        if(!episode){
+
+            showError(
+                "This episode could not be found."
+            );
+
+            return;
+
+        }
+
+
+        /* Verify drama ID */
+
+        if(
+            dramaId &&
+            String(episode.drama_id) !== String(dramaId)
+        ){
+
+            showError(
+                "Invalid episode. Please return to the drama page."
+            );
+
+            return;
+
+        }
+
+
+        /* Get Google Drive URL */
+
+        const embedUrl = getGoogleDriveEmbedUrl(
+            episode.video_url || ""
+        );
+
+
+        if(!embedUrl){
+
+            showError(
+                "Invalid Google Drive video link. Please check the video URL in your Admin Panel."
+            );
+
+            return;
+
+        }
+
+
+        /* Get drama information */
+
+        const {data:dramaData,error:dramaError} =
+            await supabaseClient
+            .from("dramas")
+            .select("title")
+            .eq("id",episode.drama_id)
+            .maybeSingle();
+
+
+        if(dramaError){
+
+            console.error("Drama Error:",dramaError);
+
+        }
+
+
+        /* Set episode title */
+
+        document.getElementById("videoTitle").textContent =
+            episode.title ||
+            "Episode " + (episode.episode_number || "");
+
+
+        /* Set drama title */
+
+        document.getElementById("dramaTitle").textContent =
+            dramaData?.title || "Vidzora";
+
+
+        /* Set description */
+
+        document.getElementById("episodeDescription").textContent =
+            episode.description ||
+            "No description available.";
+
+
+        /* Set duration */
+
+        document.getElementById("episodeDuration").textContent =
+            episode.duration
+            ? "Duration: " + episode.duration
+            : "";
+
+
+        /* Load Google Drive player */
+
+        document.getElementById("videoFrame").src =
+            embedUrl;
+
+
+        /* Show player */
+
+        document.getElementById("loading").style.display =
+            "none";
+
+        document.getElementById("errorBox").style.display =
+            "none";
+
+        document.getElementById("playerArea").style.display =
+            "block";
+
+
+    }catch(error){
+
+        console.error("Watch Page Error:",error);
+
+        showError(
+            "Something went wrong while loading the video. Please refresh and try again."
+        );
+
+    }
+
+}
+
+
+/* =================================
+   BACK BUTTON
+================================= */
+
+function goBack(){
+
+    if(
+        document.referrer &&
+        document.referrer.includes(window.location.hostname)
+    ){
+
+        history.back();
+
+    }else if(dramaId){
+
+        window.location.href =
+            "drama.html?id=" +
+            encodeURIComponent(dramaId);
+
+    }else{
+
+        window.location.href = "index.html";
+
+    }
+
+}
+
+
+/* =================================
+   START
+================================= */
+
+window.addEventListener("DOMContentLoaded",function(){
+
+    loadVideo();
+
+});
+
+</script>
+
+</body>
+</html>
