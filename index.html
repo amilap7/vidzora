@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Vidzora - Watch K-Dramas & Episodes</title>
+<meta name="description" content="Vidzora - Discover and watch K-Dramas, Korean series and episodes.">
+<meta name="theme-color" content="#08080b">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+    scroll-padding-top:120px;
+}
+
+body{
+    background:
+        radial-gradient(ellipse at top,rgba(255,0,35,.10),transparent 55%),
+        #08080b;
+    color:#fff;
+    font-family:Arial,Helvetica,sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+button{
+    font-family:inherit;
+}
+
+button:focus-visible,
+a:focus-visible{
+    outline:2px solid #ff1744;
+    outline-offset:3px;
+}
+
+/* HEADER */
+
+.header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    background:rgba(8,8,11,.97);
+    border-bottom:1px solid rgba(255,23,68,.20);
+    backdrop-filter:blur(18px);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+}
+
+.logo-image{
+    width:43px;
+    height:43px;
+    object-fit:cover;
+    border-radius:9px;
+}
+
+.logo-text{
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:-1px;
+    color:#fff;
+}
+
+.logo-text span,
+.footer-logo span{
+    color:#ff1744;
+}
+
+.logo-text small{
+    display:block;
+    font-size:7px;
+    letter-spacing:2px;
+    color:#888;
+    margin-top:1px;
+    font-weight:600;
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.search-btn,
+.menu-btn{
+    width:40px;
+    height:40px;
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:50%;
+    background:#171116;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.search-btn:hover,
+.menu-btn:hover{
+    border-color:#ff1744;
+    background:#291018;
+}
+
+/* NAVIGATION BAR */
+
+.navbar{
+    position:sticky;
+    top:70px;
+    z-index:998;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    padding:10px 12px;
+    background:rgba(15,9,13,.97);
+    border-bottom:1px solid rgba(255,23,68,.18);
+    backdrop-filter:blur(15px);
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+.navbar::-webkit-scrollbar{
+    display:none;
+}
+
+.nav-link{
+    flex:0 0 auto;
+    text-decoration:none;
+    color:#aaa;
+    font-size:12px;
+    font-weight:700;
+    padding:10px 17px;
+    border-radius:25px;
+    transition:.2s;
+    white-space:nowrap;
+}
+
+.nav-link:hover,
+.nav-link.active{
+    color:#fff;
+    background:#ff1744;
+    box-shadow:0 4px 15px rgba(255,23,68,.22);
+}
+
+/* MENU */
+
+.menu-panel{
+    position:fixed;
+    top:70px;
+    right:-310px;
+    width:285px;
+    height:calc(100vh - 70px);
+    background:#101014;
+    z-index:1100;
+    padding:24px 17px;
+    border-left:1px solid rgba(255,255,255,.08);
+    transition:.3s ease;
+    overflow-y:auto;
+    box-shadow:-15px 15px 40px rgba(0,0,0,.3);
+}
+
+.menu-panel.active{
+    right:0;
+}
+
+.menu-title{
+    font-size:11px;
+    color:#777;
+    letter-spacing:2px;
+    margin-bottom:18px;
+}
+
+.menu-link{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    width:100%;
+    padding:14px;
+    margin-bottom:8px;
+    color:#eee;
+    text-decoration:none;
+    background:#19191f;
+    border:1px solid rgba(255,255,255,.025);
+    border-radius:12px;
+    font-size:13px;
+    transition:.2s;
+}
+
+.menu-link:hover{
+    background:#25252d;
+    border-color:rgba(255,23,68,.3);
+}
+
+.menu-link span{
+    font-size:19px;
+}
+
+#adminLink{
+    border:1px solid rgba(255,23,68,.35);
+    background:linear-gradient(135deg,rgba(255,23,68,.18),#17171c);
+}
+
+/* SEARCH */
+
+.search-box{
+    display:none;
+    padding:12px 20px;
+    background:#0d0d11;
+    border-bottom:1px solid rgba(255,255,255,.07);
+}
+
+.search-box.active{
+    display:block;
+}
+
+.search-input{
+    width:100%;
+    padding:14px 17px;
+    border:1px solid #25252d;
+    outline:none;
+    border-radius:12px;
+    background:#18181e;
+    color:#fff;
+    font-size:14px;
+}
+
+.search-input:focus{
+    border-color:#ff1744;
+}
+
+.search-input::placeholder{
+    color:#777;
+}
+
+/* HERO */
+
+.hero{
+    position:relative;
+    min-height:390px;
+    max-width:1500px;
+    margin:auto;
+    display:flex;
+    align-items:flex-end;
+    overflow:hidden;
+    background:#111116;
+}
+
+.hero-bg{
+    position:absolute;
+    inset:0;
+    background-size:cover;
+    background-position:center 35%;
+    opacity:1;
+    filter:brightness(1.15) saturate(1.12);
+}
+
+.hero-shade{
+    position:absolute;
+    inset:0;
+    background:
+        linear-gradient(
+            to top,
+            rgba(8,8,11,.72) 0%,
+            rgba(8,8,11,.35) 40%,
+            rgba(8,8,11,.08) 100%
+        ),
+        linear-gradient(
+            90deg,
+            rgba(80,0,20,.25),
+            transparent
+        );
+}
+
+.hero-content{
+    position:relative;
+    z-index:2;
+    width:100%;
+    padding:35px 22px;
+    max-width:650px;
+}
+
+.hero-label{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#ff1744;
+    color:#fff;
+    padding:7px 11px;
+    border-radius:6px;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1px;
+    margin-bottom:12px;
+}
+
+.hero h1{
+    font-size:clamp(28px,5vw,43px);
+    line-height:1.08;
+    margin-bottom:11px;
+    letter-spacing:-1px;
+    max-width:560px;
+}
+
+.hero-info{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:9px;
+    color:#fff;
+    font-size:11px;
+    margin-bottom:12px;
+    text-shadow:0 1px 4px rgba(0,0,0,.7);
+}
+
+.hero-info b{
+    color:#ff1744;
+}
+
+.hero-description{
+    color:#f0f0f0;
+    font-size:12px;
+    line-height:1.6;
+    max-width:480px;
+    margin-bottom:17px;
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    text-shadow:0 1px 4px rgba(0,0,0,.8);
+}
+
+.hero-buttons{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+}
+
+.watch-main,
+.info-main{
+    padding:12px 19px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.watch-main{
+    border:none;
+    background:#ff1744;
+    color:#fff;
+}
+
+.watch-main:hover{
+    background:#df0030;
+}
+
+.info-main{
+    border:1px solid rgba(255,255,255,.2);
+    background:rgba(0,0,0,.35);
+    color:#fff;
+}
+
+/* MAIN */
+
+.main{
+    width:100%;
+    max-width:1450px;
+    margin:auto;
+    padding:26px 20px 45px;
+}
+
+.section{
+    margin-bottom:34px;
+    scroll-margin-top:125px;
+}
+
+.section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.section-title{
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:-.3px;
+}
+
+.section-title span{
+    color:#ff1744;
+}
+
+.see-all{
+    color:#999;
+    font-size:11px;
+    cursor:pointer;
+}
+
+/* CATEGORIES */
+
+.categories{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:2px 1px 7px;
+    scrollbar-width:none;
+}
+
+.categories::-webkit-scrollbar{
+    display:none;
+}
+
+.category{
+    white-space:nowrap;
+    border:1px solid rgba(255,255,255,.1);
+    background:#141419;
+    color:#aaa;
+    padding:9px 15px;
+    border-radius:30px;
+    font-size:11px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.category.active,
+.category:hover{
+    background:#ff1744;
+    color:#fff;
+    border-color:#ff1744;
+}
+
+/* DRAMA GRID */
+
+.drama-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:17px 12px;
+}
+
+.drama-card{
+    min-width:0;
+    cursor:pointer;
+    animation:fadeIn .25s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(5px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+.poster{
+    position:relative;
+    width:100%;
+    aspect-ratio:2/3;
+    overflow:hidden;
+    border-radius:10px;
+    background:#17171d;
+    border:1px solid rgba(255,255,255,.045);
+}
+
+.poster img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform .35s ease;
+}
+
+.drama-card:hover .poster img{
+    transform:scale(1.045);
+}
+
+.poster-overlay{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(to top,rgba(0,0,0,.7),transparent 55%);
+    pointer-events:none;
+}
+
+.badge{
+    position:absolute;
+    top:7px;
+    left:7px;
+    background:#ff1744;
+    padding:5px 7px;
+    border-radius:5px;
+    font-size:8px;
+    font-weight:800;
+}
+
+.year{
+    position:absolute;
+    right:7px;
+    top:7px;
+    background:rgba(0,0,0,.72);
+    padding:5px 7px;
+    border-radius:5px;
+    font-size:8px;
+}
+
+.poster-play{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%) scale(.8);
+    width:43px;
+    height:43px;
+    border-radius:50%;
+    background:#ff1744;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transition:.25s;
+}
+
+.drama-card:hover .poster-play{
+    opacity:1;
+    transform:translate(-50%,-50%) scale(1);
+}
+
+.drama-title{
+    font-size:12px;
+    font-weight:700;
+    margin-top:8px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.drama-meta{
+    color:#777;
+    font-size:9px;
+    margin-top:5px;
+}
+
+/* EPISODES */
+
+.episode-list{
+    display:flex;
+    gap:12px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 1px 10px;
+    scrollbar-width:thin;
+    scrollbar-color:#333 transparent;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+}
+
+.episode-list::-webkit-scrollbar{
+    height:4px;
+}
+
+.episode-list::-webkit-scrollbar-thumb{
+    background:#393941;
+    border-radius:10px;
+}
+
+.episode-card{
+    flex:0 0 calc((100% - 48px)/5);
+    min-width:0;
+    background:#121217;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:10px;
+    overflow:hidden;
+    scroll-snap-align:start;
+    transition:.2s;
+}
+
+.episode-card:hover{
+    border-color:rgba(255,23,68,.4);
+    transform:translateY(-2px);
+}
+
+.episode-thumb{
+    width:100%;
+    aspect-ratio:16/9;
+    position:relative;
+    background:#18181d;
+    overflow:hidden;
+}
+
+.episode-thumb img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+}
+
+.episode-number{
+    position:absolute;
+    top:6px;
+    left:6px;
+    background:#ff1744;
+    padding:4px 6px;
+    border-radius:4px;
+    font-size:8px;
+    font-weight:bold;
+}
+
+.episode-body{
+    padding:9px;
+}
+
+.episode-title{
+    font-size:11px;
+    font-weight:bold;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.episode-drama{
+    font-size:9px;
+    color:#888;
+    margin-top:5px;
+}
+
+.watch-btn{
+    width:100%;
+    margin-top:9px;
+    border:none;
+    background:#ff1744;
+    color:#fff;
+    padding:8px 5px;
+    border-radius:6px;
+    font-size:10px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* EMPTY */
+
+.empty{
+    text-align:center;
+    padding:35px 15px;
+    color:#777;
+    display:none;
+    background:#101014;
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:12px;
+}
+
+.empty-icon{
+    font-size:32px;
+    margin-bottom:10px;
+}
+
+.empty h3{
+    color:#bbb;
+    font-size:15px;
+    margin-bottom:7px;
+}
+
+.empty p{
+    font-size:11px;
+    line-height:1.5;
+}
+
+/* FOOTER */
+
+.footer{
+    border-top:1px solid rgba(255,23,68,.18);
+    padding:28px 18px;
+    text-align:center;
+    color:#666;
+    font-size:10px;
+    background:rgba(15,5,10,.35);
+}
+
+.footer-logo{
+    font-size:22px;
+    color:#fff;
+    font-weight:900;
+    margin-bottom:8px;
+}
+
+/* RESPONSIVE */
+
+@media(min-width:600px){
+
+    .header{padding:0 30px;}
+
+    .main{
+        padding-left:30px;
+        padding-right:30px;
+    }
+
+    .hero{min-height:430px;}
+
+    .hero-content{padding:40px;}
+
+    .drama-grid{
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:20px 16px;
+    }
+}
+
+@media(min-width:1000px){
+
+    .header{padding:0 55px;}
+
+    .main{
+        padding-left:55px;
+        padding-right:55px;
+    }
+
+    .hero{min-height:450px;}
+
+    .hero-content{
+        padding-left:65px;
+        padding-bottom:42px;
+    }
+
+    .drama-grid{
+        grid-template-columns:repeat(6,minmax(0,1fr));
+        gap:22px 18px;
+    }
+}
+
+@media(max-width:599px){
+
+    .header{
+        height:62px;
+        padding:0 13px;
+    }
+
+    .logo-image{
+        width:39px;
+        height:39px;
+    }
+
+    .logo-text{font-size:23px;}
+
+    .logo-text small{
+        font-size:6px;
+        letter-spacing:1.7px;
+    }
+
+    .search-btn,
+    .menu-btn{
+        width:37px;
+        height:37px;
+        font-size:18px;
+    }
+
+    .navbar{
+        top:62px;
+        justify-content:flex-start;
+        padding:9px 10px;
+        gap:5px;
+    }
+
+    .nav-link{
+        font-size:11px;
+        padding:9px 14px;
+    }
+
+    .menu-panel{
+        top:62px;
+        height:calc(100vh - 62px);
+        width:min(285px,85vw);
+    }
+
+    .hero{min-height:345px;}
+
+    .hero-content{
+        padding:25px 17px 28px;
+    }
+
+    .hero h1{font-size:29px;}
+
+    .hero-description{
+        font-size:11px;
+        -webkit-line-clamp:2;
+    }
+
+    .main{
+        padding:22px 15px 35px;
+    }
+
+    .section{margin-bottom:29px;}
+
+    .section-title{font-size:17px;}
+
+    .drama-grid{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:15px 10px;
+    }
+
+    .poster{border-radius:8px;}
+
+    .drama-title{
+        font-size:10px;
+        margin-top:7px;
+    }
+
+    .drama-meta{font-size:8px;}
+
+    .badge,.year{
+        font-size:7px;
+        padding:4px 5px;
+    }
+
+    .episode-list{gap:9px;}
+
+    .episode-card{flex:0 0 42%;}
+
+    .episode-body{padding:8px;}
+
+    .episode-title{font-size:10px;}
+
+    .episode-drama{font-size:8px;}
+
+    .watch-btn{
+        font-size:9px;
+        padding:8px 3px;
+    }
+}
+
+@media(max-width:360px){
+
+    .drama-grid{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:12px 8px;
+    }
+
+    .episode-card{flex-basis:48%;}
+
+    .hero h1{font-size:26px;}
+}
+
+@media(prefers-reduced-motion:reduce){
+
+    *,
+    *::before,
+    *::after{
+        scroll-behavior:auto !important;
+        transition:none !important;
+        animation:none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="header">
+
+    <div class="brand" onclick="window.location.href='index.html'">
+
+        <img
+            src="logo.JPEG"
+            alt="Vidzora Logo"
+            class="logo-image"
+            onerror="this.style.display='none'"
+        >
+
+        <div class="logo-text">
+            Vid<span>zora</span>
+            <small>K-DRAMA • SERIES • EPISODES</small>
+        </div>
+
+    </div>
+
+    <div class="header-right">
+
+        <button class="search-btn" onclick="toggleSearch()" aria-label="Search">
+            ⌕
+        </button>
+
+        <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">
+            ☰
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- NAVIGATION BAR -->
+
+<nav class="navbar">
+
+    <a href="index.html" class="nav-link active">⌂ Home</a>
+
+    <a href="#latest" class="nav-link">🎬 Dramas</a>
+
+    <a href="#episodes" class="nav-link">▶ Episodes</a>
+
+    <a href="#trending" class="nav-link">🔥 Trending</a>
+
+    <a href="#categories" class="nav-link">☷ Categories</a>
+
+</nav>
+
+
+<!-- SEARCH -->
+
+<div class="search-box" id="searchBox">
+
+    <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Search K-Dramas..."
+        oninput="searchDramas()"
+        autocomplete="off"
+    >
+
+</div>
+
+
+<!-- MENU -->
+
+<div class="menu-panel" id="menuPanel">
+
+    <div class="menu-title">VIDZORA MENU</div>
+
+    <a href="index.html" class="menu-link">
+        <span>⌂</span> Home
+    </a>
+
+    <a href="#latest" class="menu-link" onclick="closeMenu()">
+        <span>🎬</span> Latest Dramas
+    </a>
+
+    <a href="#episodes" class="menu-link" onclick="closeMenu()">
+        <span>▶</span> Latest Episodes
+    </a>
+
+    <a href="#trending" class="menu-link" onclick="closeMenu()">
+        <span>🔥</span> Trending
+    </a>
+
+    <a href="login.html" class="menu-link">
+        <span>♙</span> Login
+    </a>
+
+    <a href="signup.html" class="menu-link">
+        <span>＋</span> Create Account
+    </a>
+
+    <a
+        href="add-video.html"
+        id="adminLink"
+        class="menu-link"
+        style="display:none;"
+    >
+        <span>⚙</span> Admin Panel
+    </a>
+
+</div>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="hero-bg" id="heroBackground"></div>
+
+    <div class="hero-shade"></div>
+
+    <div class="hero-content">
+
+        <div class="hero-label">
+            🔥 FEATURED K-DRAMA
+        </div>
+
+        <h1 id="heroTitle">
+            Discover Your Next Favorite Drama
+        </h1>
+
+        <div class="hero-info">
+
+            <span id="heroYear">2026</span>
+            <span>•</span>
+            <b id="heroGenre">K-DRAMA</b>
+            <span>•</span>
+            <span id="heroStatus">NEW</span>
+
+        </div>
+
+        <p class="hero-description" id="heroDescription">
+            Watch the latest Korean dramas and episodes on Vidzora.
+            Discover new stories, trending series and unforgettable characters.
+        </p>
+
+        <div class="hero-buttons">
+
+            <button class="watch-main" onclick="heroWatch()">
+                ▶ Watch Now
+            </button>
+
+            <button class="info-main" onclick="scrollToDramas()">
+                ＋ View Dramas
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+    <!-- CATEGORIES -->
+
+    <section class="section" id="categories">
+
+        <div class="section-head">
+
+            <h2 class="section-title">
+                Browse <span>Categories</span>
+            </h2>
+
+        </div>
+
+        <div class="categories" id="categoryButtons">
+
+            <button class="category active" onclick="filterCategory('All',this)">All</button>
+            <button class="category" onclick="filterCategory('Romance',this)">Romance</button>
+            <button class="category" onclick="filterCategory('Action',this)">Action</button>
+            <button class="category" onclick="filterCategory('Thriller',this)">Thriller</button>
+            <button class="category" onclick="filterCategory('Comedy',this)">Comedy</button>
+            <button class="category" onclick="filterCategory('Drama',this)">Drama</button>
+            <button class="category" onclick="filterCategory('Fantasy',this)">Fantasy</button>
+
+        </div>
+
+    </section>
+
+
+    <!-- TRENDING -->
+
+    <section class="section" id="trending">
+
+        <div class="section-head">
+
+            <h2 class="section-title">
+                🔥 Trending <span>Now</span>
+            </h2>
+
+            <span class="see-all" onclick="showTrending()">
+                See All →
+            </span>
+
+        </div>
+
+        <div class="drama-grid" id="trendingGrid"></div>
+
+        <div class="empty" id="emptyTrending">
+
+            <div class="empty-icon">🔥</div>
+
+            <h3>No Trending Dramas</h3>
+
+            <p>Trending dramas will appear here when selected by the admin.</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- LATEST DRAMAS -->
+
+    <section class="section" id="latest">
+
+        <div class="section-head">
+
+            <h2 class="section-title">
+                Latest <span>Dramas</span>
+            </h2>
+
+            <span class="see-all" id="latestCount"></span>
+
+        </div>
+
+        <div class="drama-grid" id="dramaGrid"></div>
+
+        <div class="empty" id="emptyDramas">
+
+            <div class="empty-icon">🎬</div>
+
+            <h3>No dramas found</h3>
+
+            <p>Try another category or search for a different drama.</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- LATEST EPISODES -->
+
+    <section class="section" id="episodes">
+
+        <div class="section-head">
+
+            <h2 class="section-title">
+                Latest <span>Episodes</span>
+            </h2>
+
+            <span class="see-all">Scroll →</span>
+
+        </div>
+
+        <div class="episode-list" id="episodeList"></div>
+
+        <div class="empty" id="emptyEpisodes">
+
+            <div class="empty-icon">▶</div>
+
+            <h3>No episodes yet</h3>
+
+            <p>Episodes will appear here after they are added.</p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="footer-logo">
+        Vid<span>zora</span>
+    </div>
+
+    <p>K-Dramas • Korean Series • Episodes</p>
+
+    <p style="margin-top:12px;">
+        © 2026 Vidzora. All rights reserved.
+    </p>
+
+</footer>
+
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+/* SUPABASE */
+
+const SUPABASE_URL =
+"https://qcqdduvrhqipcuqhlrhs.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_u2Cf_WlnX6jK6YuxNYuK9g_rYHpDo8o";
+
+const supabaseClient =
+window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+/* VARIABLES */
+
+let dramas = [];
+let episodes = [];
+let featuredDrama = null;
+
+let currentCategory = "All";
+let currentSearch = "";
+let trendingOnly = false;
+
+
+/* HELPERS */
+
+function escapeHTML(value){
+
+    if(value === null || value === undefined){
+        return "";
+    }
+
+    return String(value)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+function normalise(value){
+
+    return String(value || "")
+        .trim()
+        .toLowerCase();
+}
+
+function isTrue(value){
+
+    return value === true ||
+        value === "true" ||
+        value === 1 ||
+        value === "1";
+}
+
+function getDramaCategories(drama){
+
+    const values = [
+        drama.genre,
+        drama.category
+    ];
+
+    return values
+        .filter(Boolean)
+        .flatMap(value => String(value).split(/[,|;/]/))
+        .map(value => normalise(value))
+        .filter(Boolean);
+}
+
+function isTrendingDrama(drama){
+
+    return isTrue(drama.trending) ||
+        getDramaCategories(drama).includes("trending");
+}
+
+function matchesCategory(drama){
+
+    if(currentCategory === "All"){
+        return true;
+    }
+
+    return getDramaCategories(drama).some(category =>
+        category.includes(normalise(currentCategory))
+    );
+}
+
+function matchesSearch(drama){
+
+    if(!currentSearch){
+        return true;
+    }
+
+    const searchable = [
+        drama.title,
+        drama.genre,
+        drama.category,
+        drama.description,
+        drama.year,
+        drama.status
+    ].map(normalise).join(" ");
+
+    return searchable.includes(currentSearch);
+}
+
+function getFilteredDramas(){
+
+    return dramas.filter(drama =>
+        matchesCategory(drama) &&
+        matchesSearch(drama)
+    );
+}
+
+function showEmpty(id,show){
+
+    const element = document.getElementById(id);
+
+    if(element){
+        element.style.display = show ? "block" : "none";
+    }
+}
+
+
+/* MENU */
+
+function toggleMenu(){
+
+    document
+        .getElementById("menuPanel")
+        .classList.toggle("active");
+}
+
+function closeMenu(){
+
+    document
+        .getElementById("menuPanel")
+        .classList.remove("active");
+}
+
+
+/* SEARCH */
+
+function toggleSearch(){
+
+    const box = document.getElementById("searchBox");
+
+    box.classList.toggle("active");
+
+    if(box.classList.contains("active")){
+
+        setTimeout(() => {
+            document.getElementById("searchInput").focus();
+        },100);
+    }
+}
+
+function searchDramas(){
+
+    currentSearch = normalise(
+        document.getElementById("searchInput").value
+    );
+
+    trendingOnly = false;
+
+    renderDramas();
+}
+
+
+/* LOAD DRAMAS */
+
+async function loadDramas(){
+
+    const {data,error} = await supabaseClient
+        .from("dramas")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+
+        console.error("Drama loading error:",error);
+
+        dramas = [];
+
+        renderDramas();
+
+        return;
+    }
+
+    dramas = data || [];
+
+    renderDramas();
+
+    setupHero();
+}
+
+
+/* LOAD EPISODES */
+
+async function loadEpisodes(){
+
+    const {data,error} = await supabaseClient
+        .from("episodes")
+        .select(`
+            id,
+            drama_id,
+            episode_number,
+            title,
+            thumbnail,
+            video_url,
+            duration,
+            description,
+            created_at
+        `)
+        .order("created_at",{ascending:false});
+
+    if(error){
+
+        console.error("Episode loading error:",error);
+
+        episodes = [];
+
+        renderEpisodes();
+
+        return;
+    }
+
+    episodes = data || [];
+
+    renderEpisodes();
+}
+
+
+/* DRAMA CARD */
+
+function dramaCard(drama){
+
+    const poster =
+        drama.poster ||
+        drama.image ||
+        "https://placehold.co/400x600/15151a/ffffff?text=Vidzora";
+
+    const title = drama.title || "Untitled Drama";
+    const year = drama.year || "";
+    const genre = drama.genre || "K-Drama";
+    const status = drama.status || "";
+
+    return `
+
+        <article
+            class="drama-card"
+            data-drama-id="${escapeHTML(drama.id)}"
+            role="button"
+            tabindex="0"
+            aria-label="Open ${escapeHTML(title)}"
+        >
+
+            <div class="poster">
+
+                <img
+                    src="${escapeHTML(poster)}"
+                    alt="${escapeHTML(title)}"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='https://placehold.co/400x600/15151a/ffffff?text=Vidzora'"
+                >
+
+                <div class="poster-overlay"></div>
+
+                ${
+                    status
+                    ? `<div class="badge">${escapeHTML(status)}</div>`
+                    : ""
+                }
+
+                ${
+                    year
+                    ? `<div class="year">${escapeHTML(year)}</div>`
+                    : ""
+                }
+
+                <div class="poster-play">▶</div>
+
+            </div>
+
+            <div class="drama-title">
+                ${escapeHTML(title)}
+            </div>
+
+            <div class="drama-meta">
+                ${escapeHTML(genre)}
+                ${year ? " • " + escapeHTML(year) : ""}
+            </div>
+
+        </article>
+
+    `;
+}
+
+
+/* RENDER DRAMAS */
+
+function renderDramas(){
+
+    const grid = document.getElementById("dramaGrid");
+
+    const trendingGrid =
+        document.getElementById("trendingGrid");
+
+    const filtered = getFilteredDramas();
+
+    const latestResults = trendingOnly
+        ? filtered.filter(isTrendingDrama)
+        : filtered;
+
+    grid.innerHTML = latestResults.map(dramaCard).join("");
+
+    showEmpty("emptyDramas",latestResults.length === 0);
+
+    document.getElementById("latestCount").textContent =
+        latestResults.length
+        ? `${latestResults.length} dramas`
+        : "";
+
+    const trendingResults =
+        filtered.filter(isTrendingDrama);
+
+    trendingGrid.innerHTML =
+        trendingResults.map(dramaCard).join("");
+
+    showEmpty("emptyTrending",trendingResults.length === 0);
+}
+
+
+/* CATEGORY FILTER */
+
+function filterCategory(category,button){
+
+    currentCategory = category;
+    trendingOnly = false;
+
+    document.querySelectorAll(".category").forEach(btn =>
+        btn.classList.remove("active")
+    );
+
+    if(button){
+        button.classList.add("active");
+    }
+
+    renderDramas();
+}
+
+
+/* TRENDING */
+
+function showTrending(){
+
+    trendingOnly = true;
+    currentCategory = "All";
+
+    document.querySelectorAll(".category").forEach(btn =>
+        btn.classList.remove("active")
+    );
+
+    const allButton = document.querySelector(
+        '.category[onclick*="All"]'
+    );
+
+    if(allButton){
+        allButton.classList.add("active");
+    }
+
+    renderDramas();
+
+    document.getElementById("latest").scrollIntoView({
+        behavior:"smooth"
+    });
+}
+
+
+/* EPISODE CARD */
+
+function episodeCard(episode){
+
+    const drama = dramas.find(d =>
+        String(d.id) === String(episode.drama_id)
+    );
+
+    const dramaTitle = drama ? drama.title : "K-Drama";
+
+    const thumb =
+        episode.thumbnail ||
+        (drama ? drama.poster : "") ||
+        "https://placehold.co/500x280/15151a/ffffff?text=Vidzora";
+
+    const epNumber = episode.episode_number || "";
+
+    const title = episode.title || `Episode ${epNumber}`;
+
+    return `
+
+        <article class="episode-card">
+
+            <div class="episode-thumb">
+
+                <img
+                    src="${escapeHTML(thumb)}"
+                    alt="${escapeHTML(title)}"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='https://placehold.co/500x280/15151a/ffffff?text=Vidzora'"
+                >
+
+                <div class="episode-number">
+                    EP ${escapeHTML(epNumber)}
+                </div>
+
+            </div>
+
+            <div class="episode-body">
+
+                <div class="episode-title">
+                    ${escapeHTML(title)}
+                </div>
+
+                <div class="episode-drama">
+                    ${escapeHTML(dramaTitle)}
+                    ${
+                        episode.duration
+                        ? " • " + escapeHTML(episode.duration)
+                        : ""
+                    }
+                </div>
+
+                <button
+                    class="watch-btn"
+                    data-episode-drama-id="${escapeHTML(episode.drama_id)}"
+                >
+                    ▶ Watch Video
+                </button>
+
+            </div>
+
+        </article>
+
+    `;
+}
+
+
+/* RENDER EPISODES */
+
+function renderEpisodes(){
+
+    const list = document.getElementById("episodeList");
+
+    if(!episodes.length){
+
+        list.innerHTML = "";
+
+        showEmpty("emptyEpisodes",true);
+
+        return;
+    }
+
+    showEmpty("emptyEpisodes",false);
+
+    list.innerHTML = episodes
+        .slice(0,30)
+        .map(episodeCard)
+        .join("");
+}
+
+
+/* OPEN DRAMA */
+
+function openDrama(id){
+
+    if(!id){
+        return;
+    }
+
+    window.location.href =
+        "drama.html?id=" + encodeURIComponent(id);
+}
+
+
+/* EPISODE CLICK */
+
+function openEpisodeDrama(dramaId){
+
+    if(!dramaId){
+        return;
+    }
+
+    openDrama(dramaId);
+}
+
+
+/* HERO */
+
+function setupHero(){
+
+    if(!dramas.length){
+
+        featuredDrama = null;
+
+        document.getElementById("heroBackground")
+            .style.backgroundImage =
+            "linear-gradient(135deg,#1a1a22,#08080b)";
+
+        return;
+    }
+
+    featuredDrama =
+        dramas.find(drama => isTrue(drama.featured)) ||
+        dramas[0];
+
+    document.getElementById("heroTitle").textContent =
+        featuredDrama.title ||
+        "Discover Your Next Favorite Drama";
+
+    document.getElementById("heroYear").textContent =
+        featuredDrama.year || "";
+
+    document.getElementById("heroGenre").textContent =
+        featuredDrama.genre || "K-DRAMA";
+
+    document.getElementById("heroStatus").textContent =
+        featuredDrama.status || "NEW";
+
+    document.getElementById("heroDescription").textContent =
+        featuredDrama.description ||
+        "Watch the latest Korean dramas and episodes on Vidzora.";
+
+    const background =
+        featuredDrama.banner ||
+        featuredDrama.backdrop ||
+        featuredDrama.poster ||
+        featuredDrama.image;
+
+    const heroBackground =
+        document.getElementById("heroBackground");
+
+    if(background){
+
+        heroBackground.style.backgroundImage =
+            `url("${String(background).replace(/["\\]/g,"")}")`;
+
+    }else{
+
+        heroBackground.style.backgroundImage =
+            "linear-gradient(135deg,#1a1a22,#08080b)";
+    }
+}
+
+
+/* HERO WATCH */
+
+function heroWatch(){
+
+    if(!featuredDrama){
+
+        scrollToDramas();
+
+        return;
+    }
+
+    openDrama(featuredDrama.id);
+}
+
+
+/* SCROLL */
+
+function scrollToDramas(){
+
+    document.getElementById("latest").scrollIntoView({
+        behavior:"smooth"
+    });
+}
+
+
+/* DRAMA AND EPISODE EVENTS */
+
+document.addEventListener("click",function(event){
+
+    const card = event.target.closest("[data-drama-id]");
+
+    if(card){
+
+        openDrama(card.getAttribute("data-drama-id"));
+
+        return;
+    }
+
+    const episodeButton =
+        event.target.closest("[data-episode-drama-id]");
+
+    if(episodeButton){
+
+        event.stopPropagation();
+
+        openEpisodeDrama(
+            episodeButton.getAttribute("data-episode-drama-id")
+        );
+    }
+
+});
+
+
+/* KEYBOARD ACCESS */
+
+document.addEventListener("keydown",function(event){
+
+    if(
+        (event.key === "Enter" || event.key === " ") &&
+        event.target.matches("[data-drama-id]")
+    ){
+
+        event.preventDefault();
+
+        openDrama(
+            event.target.getAttribute("data-drama-id")
+        );
+    }
+
+});
+
+
+/* ADMIN CHECK */
+
+async function checkAdmin(){
+
+    const adminLink = document.getElementById("adminLink");
+
+    if(!adminLink){
+        return;
+    }
+
+    adminLink.style.display = "none";
+
+    try{
+
+        const {data,error} =
+            await supabaseClient.auth.getSession();
+
+        if(error){
+
+            console.error("Auth session error:",error);
+
+            return;
+        }
+
+        const session = data?.session;
+
+        if(!session){
+            return;
+        }
+
+        const userEmail =
+            String(session.user?.email || "")
+                .trim()
+                .toLowerCase();
+
+        const ADMIN_EMAIL =
+            "akila2003sadaruwan@gmail.com";
+
+        if(userEmail === ADMIN_EMAIL){
+
+            adminLink.style.display = "flex";
+
+            try{
+
+                const {data:isAdmin,error:adminError} =
+                    await supabaseClient.rpc("is_admin");
+
+                console.log("is_admin:",isAdmin);
+
+                if(adminError){
+                    console.warn("is_admin RPC error:",adminError);
+                }
+
+            }catch(rpcError){
+
+                console.warn("Admin RPC failed:",rpcError);
+
+            }
+        }
+
+    }catch(error){
+
+        console.error("Admin check error:",error);
+
+        adminLink.style.display = "none";
+    }
+}
+
+
+/* AUTH STATE */
+
+supabaseClient.auth.onAuthStateChange(function(event,session){
+
+    console.log("Auth state:",event);
+
+    setTimeout(checkAdmin,100);
+
+});
+
+
+/* CLOSE MENU OUTSIDE */
+
+document.addEventListener("click",function(event){
+
+    const menu = document.getElementById("menuPanel");
+
+    const button = document.querySelector(".menu-btn");
+
+    if(
+        menu.classList.contains("active") &&
+        !menu.contains(event.target) &&
+        !button.contains(event.target)
+    ){
+
+        menu.classList.remove("active");
+    }
+
+});
+
+
+/* START */
+
+async function init(){
+
+    await checkAdmin();
+
+    await loadDramas();
+
+    await loadEpisodes();
+
+    await checkAdmin();
+}
+
+init();
+
+</script>
+
+</body>
+</html>
