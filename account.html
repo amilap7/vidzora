@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vidzora - My Account</title>
+<meta name="theme-color" content="#08080b">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{
+ background:radial-gradient(ellipse at top,rgba(255,0,35,.10),transparent 55%),#08080b;
+ color:#fff;font-family:Arial,Helvetica,sans-serif;
+ min-height:100vh;overflow-x:hidden;padding-bottom:110px
+}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #ff1744;outline-offset:3px}
+
+/* HEADER - ORIGINAL INDEX STYLE */
+
+.header{
+ position:sticky;top:0;z-index:1000;height:70px;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 20px;background:rgba(8,8,11,.97);
+ border-bottom:1px solid rgba(255,23,68,.20);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-image{width:43px;height:43px;object-fit:contain;border-radius:9px;display:block}
+.logo-text{font-size:25px;font-weight:900;letter-spacing:-1px;color:#fff}
+.logo-text span{color:#ff1744}
+.logo-text small{display:block;font-size:7px;letter-spacing:2px;color:#888;margin-top:1px;font-weight:600}
+.header-right{display:flex;align-items:center;gap:10px}
+.search-btn,.menu-btn{
+ width:40px;height:40px;border:1px solid rgba(255,255,255,.10);
+ border-radius:50%;background:#171116;color:#fff;
+ display:flex;align-items:center;justify-content:center;font-size:20px;transition:.2s
+}
+.search-btn:hover,.menu-btn:hover{border-color:#ff1744;background:#291018}
+
+/* SEARCH */
+
+.search-box{display:none;padding:12px 20px;background:#0d0d11;border-bottom:1px solid rgba(255,255,255,.07)}
+.search-box.active{display:block}
+.search-input{
+ width:100%;padding:14px 17px;border:1px solid #25252d;
+ outline:none;border-radius:12px;background:#18181e;color:#fff;font-size:14px
+}
+.search-input:focus{border-color:#ff1744}
+
+/* MENU */
+
+.menu-panel{
+ position:fixed;top:70px;right:-310px;width:285px;
+ height:calc(100vh - 70px);background:#101014;z-index:1100;
+ padding:24px 17px;border-left:1px solid rgba(255,255,255,.08);
+ transition:.3s ease;overflow-y:auto;box-shadow:-15px 15px 40px rgba(0,0,0,.3)
+}
+.menu-panel.active{right:0}
+.menu-title{font-size:11px;color:#777;letter-spacing:2px;margin-bottom:18px}
+.menu-link{
+ display:flex;align-items:center;gap:13px;width:100%;
+ padding:14px;margin-bottom:8px;color:#eee;text-decoration:none;
+ background:#19191f;border:1px solid rgba(255,255,255,.025);
+ border-radius:12px;font-size:13px;transition:.2s
+}
+.menu-link:hover{background:#25252d;border-color:rgba(255,23,68,.3)}
+.menu-link span{font-size:19px}
+
+/* BOTTOM NAV - ORIGINAL INDEX STYLE */
+
+.bottom-nav{
+ position:fixed;left:0;right:0;bottom:0;z-index:1200;width:100%;
+ min-height:75px;display:flex;align-items:center;justify-content:space-around;
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+ background:rgba(13,13,18,.97);border-top:1px solid rgba(255,23,68,.25);
+ backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+ box-shadow:0 -8px 25px rgba(0,0,0,.35)
+}
+.bottom-nav a{
+ flex:1;min-width:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:5px;
+ color:#92929c;text-decoration:none;font-size:10px;font-weight:700;
+ transition:.2s;-webkit-tap-highlight-color:transparent
+}
+.bottom-nav .nav-icon{
+ width:27px;height:27px;display:flex;align-items:center;
+ justify-content:center;font-size:21px;line-height:1
+}
+.bottom-nav a:not(.home-nav):hover,
+.bottom-nav a:not(.home-nav).active{color:#ff1744}
+.bottom-nav .home-nav{position:relative;top:-17px;flex:1.1;color:#fff;gap:5px}
+.home-nav .home-circle{
+ width:59px;height:59px;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#ff3159,#e90032);
+ border:4px solid #08080b;border-radius:50%;color:#fff;font-size:28px;
+ box-shadow:0 0 0 2px rgba(255,23,68,.35),0 6px 18px rgba(255,23,68,.35);
+ transition:.2s
+}
+.home-nav:hover .home-circle{transform:translateY(-3px)}
+.home-nav span:last-child{color:#ff1744;font-weight:900}
+
+@media(min-width:700px){
+ .bottom-nav{
+  left:50%;right:auto;transform:translateX(-50%);
+  width:min(650px,90%);bottom:15px;
+  border:1px solid rgba(255,23,68,.25);border-radius:22px;
+  padding:8px 15px;min-height:76px;
+  box-shadow:0 5px 35px rgba(0,0,0,.55)
+ }
+}
+
+/* ACCOUNT CONTENT */
+
+.container{width:100%;max-width:700px;margin:auto;padding:24px 20px 40px}
+.card{
+ background:#141419;border:1px solid rgba(255,255,255,.07);
+ border-radius:15px;padding:20px;margin-bottom:17px
+}
+.profile{text-align:center;padding:28px 20px}
+.avatar{
+ width:90px;height:90px;border-radius:50%;
+ background:linear-gradient(145deg,#ff3159,#e90032);color:#fff;
+ display:flex;align-items:center;justify-content:center;
+ font-size:38px;font-weight:bold;margin:0 auto 15px;
+ border:3px solid #ff536f;box-shadow:0 5px 20px rgba(255,23,68,.2)
+}
+h2{margin:7px 0;font-size:21px}
+.muted{color:#999;font-size:13px}
+.section-title{font-size:18px;font-weight:800;margin:0 0 16px}
+.balance{font-size:27px;color:#ff1744;font-weight:900;margin:10px 0}
+.money{font-size:14px;color:#aaa}
+.note{font-size:12px;color:#999;line-height:1.7;margin-top:8px}
+.divider{border:0;border-top:1px solid #292930;margin:18px 0}
+.row{
+ display:flex;justify-content:space-between;gap:10px;padding:13px 0;
+ border-bottom:1px solid #292930;font-size:13px;align-items:center
+}
+.row:last-child{border-bottom:0}
+.empty{text-align:center;color:#999;padding:20px 5px;font-size:13px}
+.status{color:#ff1744;text-transform:capitalize}
+.message{font-size:13px;margin-top:10px;line-height:1.5}
+
+/* QUICK ACTION BOXES */
+
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:17px}
+.action-box{
+ min-width:0;display:block;text-decoration:none;color:#fff;
+ background:linear-gradient(145deg,#1b171d,#141419);
+ border:1px solid rgba(255,23,68,.25);border-radius:15px;
+ padding:19px 14px;text-align:center;transition:.2s
+}
+.action-box:hover{border-color:#ff1744;transform:translateY(-2px)}
+.action-icon{font-size:28px;display:block;margin-bottom:9px}
+.action-name{font-size:14px;font-weight:800;display:block}
+.action-value{font-size:17px;font-weight:900;color:#ff3159;margin-top:9px;display:block;overflow-wrap:anywhere}
+.action-sub{font-size:11px;color:#999;margin-top:5px;display:block}
+
+/* DAILY BONUS */
+
+.bonus-card{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;text-decoration:none;color:white;
+ background:linear-gradient(110deg,#291018,#17141a);
+ border:1px solid rgba(255,23,68,.35);
+ border-radius:15px;padding:19px;margin-bottom:17px
+}
+.bonus-card strong{font-size:16px}
+.bonus-card small{display:block;color:#aaa;font-size:12px;margin-top:6px}
+.bonus-button{
+ background:#ff1744;padding:10px 13px;border-radius:9px;
+ font-size:12px;font-weight:bold;white-space:nowrap
+}
+
+/* SETTINGS */
+
+.setting-link{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;padding:15px 2px;border-bottom:1px solid #292930;
+ color:#eee;text-decoration:none;font-size:14px
+}
+.setting-link:last-child{border-bottom:0}
+.setting-link span:first-child{display:flex;align-items:center;gap:10px}
+.setting-link b{color:#888;font-size:18px}
+
+/* RESPONSIVE */
+
+@media(max-width:599px){
+ .header{height:62px;padding:0 13px}
+ .logo-image{width:39px;height:39px}
+ .logo-text{font-size:23px}
+ .logo-text small{font-size:6px;letter-spacing:1.7px}
+ .search-btn,.menu-btn{width:37px;height:37px;font-size:18px}
+ .menu-panel{top:62px;height:calc(100vh - 62px);width:min(285px,85vw)}
+ .container{padding:19px 15px 35px}
+ .card{padding:17px}
+ .section-title{font-size:17px}
+ .balance{font-size:25px}
+ .bottom-nav{min-height:72px;padding-left:5px;padding-right:5px}
+ .bottom-nav a{font-size:9px}
+ .bottom-nav .nav-icon{font-size:20px}
+ .home-nav .home-circle{width:56px;height:56px;font-size:26px}
+ .action-box{padding:16px 10px}
+ .action-value{font-size:15px}
+}
+@media(max-width:360px){.bottom-nav a{font-size:8px}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ORIGINAL SITE HEADER -->
+
+<header class="header">
+ <div class="brand" onclick="location.href='index.html'">
+  <img src="logo.jpg" alt="Vidzora Logo" class="logo-image" onerror="this.style.display='none'">
+  <div class="logo-text">Vid<span>zora</span><small>K-DRAMA • SERIES • EPISODES</small></div>
+ </div>
+ <div class="header-right">
+  <button class="search-btn" onclick="toggleSearch()" aria-label="Search">⌕</button>
+  <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">☰</button>
+ </div>
+</header>
+
+<div class="search-box" id="searchBox">
+ <input id="searchInput" class="search-input" type="search"
+ placeholder="Search K-Dramas..." autocomplete="off"
+ onkeydown="if(event.key==='Enter') location.href='index.html'">
+</div>
+
+<!-- SITE MENU + ACCOUNT SETTINGS LINKS -->
+
+<div class="menu-panel" id="menuPanel">
+ <div class="menu-title">VIDZORA MENU</div>
+
+ <a href="index.html#episodes" class="menu-link"><span>▶</span> Latest Episodes</a>
+ <a href="index.html#categories" class="menu-link"><span>☷</span> Categories</a>
+ <a href="index.html#trending" class="menu-link"><span>🔥</span> Trending</a>
+
+ <div class="menu-title" style="margin-top:22px">MY ACCOUNT</div>
+ <a href="account.html" class="menu-link"><span>♙</span> My Account</a>
+ <a href="account.html#transactionsSection" class="menu-link" onclick="closeMenu()"><span>💳</span> Recent Transactions</a>
+ <a href="account.html#watchHistorySection" class="menu-link" onclick="closeMenu()"><span>🎬</span> Watch & Earn History</a>
+ <a href="account.html#withdrawHistorySection" class="menu-link" onclick="closeMenu()"><span>💸</span> Withdraw History</a>
+ <a href="account.html#profileSettings" class="menu-link" onclick="closeMenu()"><span>✏️</span> Edit Profile</a>
+ <a href="account.html#passwordSettings" class="menu-link" onclick="closeMenu()"><span>🔒</span> Change Password</a>
+ <a href="account.html#logoutSection" class="menu-link" onclick="closeMenu()"><span>🚪</span> Logout</a>
+
+ <div class="menu-title" style="margin-top:22px">OTHER</div>
+ <a href="login.html" class="menu-link"><span>♙</span> Login</a>
+ <a href="signup.html" class="menu-link"><span>＋</span> Create Account</a>
+ <a href="add-video.html" id="adminLink" class="menu-link" style="display:none"><span>⚙</span> Admin Panel</a>
+</div>
+
+<!-- ACCOUNT CONTENT -->
+
+<div class="container">
+
+ <!-- PROFILE -->
+
+ <div class="card profile">
+  <div class="avatar" id="avatar">V</div>
+  <h2 id="username">Loading...</h2>
+  <div class="muted" id="email">Please wait...</div>
+ </div>
+
+ <!-- WALLET AND WITHDRAW BOXES -->
+
+ <div class="action-grid">
+
+  <a href="wallet.html" class="action-box">
+   <span class="action-icon">💰</span>
+   <span class="action-name">Wallet Balance</span>
+   <span class="action-value" id="balance">Loading...</span>
+   <span class="action-sub" id="lkrBalance">Loading balance...</span>
+  </a>
+
+  <a href="withdraw.html" class="action-box">
+   <span class="action-icon">💸</span>
+   <span class="action-name">Withdraw</span>
+   <span class="action-value">Withdraw Now</span>
+   <span class="action-sub">Request a withdrawal</span>
+  </a>
+
+ </div>
+
+ <!-- DAILY BONUS -->
+
+ <a href="daily-bonus.html" class="bonus-card">
+  <div>
+   <strong>🎁 Daily Bonus</strong>
+   <small>Visit here to claim your daily reward</small>
+  </div>
+  <span class="bonus-button">Claim Now →</span>
+ </a>
+
+ <!-- WATCH HISTORY -->
+
+ <div class="card" id="watchHistorySection">
+  <div class="section-title">🎬 Watch & Earn History</div>
+  <div id="watchHistory"><div class="empty">Loading watch history...</div></div>
+ </div>
+
+ <!-- WITHDRAW HISTORY -->
+
+ <div class="card" id="withdrawHistorySection">
+  <div class="section-title">💸 Withdraw History</div>
+  <div id="withdrawHistory"><div class="empty">Loading withdrawal history...</div></div>
+ </div>
+
+ <!-- RECENT TRANSACTIONS -->
+
+ <div class="card" id="transactionsSection">
+  <div class="section-title">💳 Recent Transactions</div>
+  <div id="transactions"><div class="empty">Loading transactions...</div></div>
+ </div>
+
+ <!-- EDIT PROFILE -->
+
+ <div class="card" id="profileSettings">
+  <div class="section-title">✏️ Edit Profile</div>
+  <label>Username</label>
+  <input id="newUsername" type="text" maxlength="30" placeholder="Enter username"
+   style="width:100%;padding:13px;background:#09090d;border:1px solid #333;color:white;border-radius:9px;margin:7px 0 14px;outline:none">
+  <button class="full" onclick="saveProfile()">Save Username</button>
+ </div>
+
+ <!-- CHANGE PASSWORD -->
+
+ <div class="card" id="passwordSettings">
+  <div class="section-title">🔒 Change Password</div>
+  <label>New Password</label>
+  <input id="newPassword" type="password" placeholder="New password"
+   style="width:100%;padding:13px;background:#09090d;border:1px solid #333;color:white;border-radius:9px;margin:7px 0 14px;outline:none">
+  <label>Confirm New Password</label>
+  <input id="confirmPassword" type="password" placeholder="Confirm password"
+   style="width:100%;padding:13px;background:#09090d;border:1px solid #333;color:white;border-radius:9px;margin:7px 0 14px;outline:none">
+  <button class="full" onclick="changePassword()">Update Password</button>
+  <div id="passwordMessage" class="message"></div>
+ </div>
+
+ <!-- LOGOUT -->
+
+ <div class="card" id="logoutSection">
+  <div class="section-title">🚪 Logout</div>
+  <button class="full danger" onclick="logout()">Logout</button>
+ </div>
+
+</div>
+
+<!-- ORIGINAL BOTTOM NAVIGATION -->
+
+<nav class="bottom-nav" aria-label="Main navigation">
+ <a href="index.html#latest" data-nav="dramas"><span class="nav-icon">🎬</span><span>Dramas</span></a>
+ <a href="index.html#episodes" data-nav="episodes"><span class="nav-icon">▶</span><span>Episode</span></a>
+ <a href="index.html#home" class="home-nav" data-nav="home"><span class="home-circle">⌂</span><span>Home</span></a>
+ <a href="index.html#trending" data-nav="trending"><span class="nav-icon">🔥</span><span>Trending</span></a>
+ <a href="account.html" class="active" data-nav="account"><span class="nav-icon">♙</span><span>Account</span></a>
+</nav>
+
+<script>
+/* SUPABASE */
+
+const SUPABASE_URL="https://qcqdduvrhqipcuqhlrhs.supabase.co";
+const SUPABASE_KEY="sb_publishable_u2Cf_WlnX6jK6YuxNYuK9g_rYHpDo8o";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+
+/* HEADER FUNCTIONS */
+
+function toggleMenu(){
+ document.getElementById("menuPanel").classList.toggle("active");
+}
+function closeMenu(){
+ document.getElementById("menuPanel").classList.remove("active");
+}
+function toggleSearch(){
+ const box=document.getElementById("searchBox");
+ box.classList.toggle("active");
+ if(box.classList.contains("active")){
+  setTimeout(()=>document.getElementById("searchInput").focus(),100);
+ }
+}
+document.addEventListener("click",function(event){
+ const menu=document.getElementById("menuPanel");
+ const button=document.querySelector(".menu-btn");
+ if(menu.classList.contains("active")&&!menu.contains(event.target)&&!button.contains(event.target)){
+  menu.classList.remove("active");
+ }
+});
+
+/* HELPERS */
+
+function moneyFromTokens(tokens){
+ return (Number(tokens||0)/10).toLocaleString("en-LK",{
+  minimumFractionDigits:2,maximumFractionDigits:2
+ });
+}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[char]);
+}
+
+/* INITIAL LOAD */
+
+async function init(){
+ const {data,error}=await db.auth.getUser();
+ if(error||!data.user){
+  location.href="login.html";
+  return;
+ }
+
+ currentUser=data.user;
+ document.getElementById("email").textContent=currentUser.email||"";
+
+ await Promise.all([
+  loadProfile(),
+  loadWallet(),
+  loadTransactions(),
+  loadWatchHistory(),
+  loadWithdrawHistory()
+ ]);
+}
+
+/* PROFILE */
+
+async function loadProfile(){
+ const {data,error}=await db.from("profiles")
+  .select("username,is_admin")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ const name=(!error&&data?.username)?data.username:"Vidzora User";
+
+ document.getElementById("username").textContent=name;
+ document.getElementById("newUsername").value=(!error&&data?.username)?data.username:"";
+ document.getElementById("avatar").textContent=name.trim().charAt(0).toUpperCase()||"V";
+
+ if(data?.is_admin){
+  document.getElementById("adminLink").style.display="flex";
+ }
+}
+
+/* WALLET DISPLAY */
+
+async function loadWallet(){
+ const {data,error}=await db.from("wallets")
+  .select("balance")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  document.getElementById("balance").textContent="Unavailable";
+  document.getElementById("lkrBalance").textContent="Wallet could not load";
+  return;
+ }
+
+ const balance=Number(data?.balance||0);
+ document.getElementById("balance").textContent=balance.toLocaleString()+" Tokens";
+ document.getElementById("lkrBalance").textContent="LKR "+moneyFromTokens(balance);
+}
+
+/* TRANSACTIONS */
+
+async function loadTransactions(){
+ const box=document.getElementById("transactions");
+
+ const {data,error}=await db.from("reward_transactions")
+  .select("id,transaction_type,amount,description,created_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(10);
+
+ if(error){
+  box.innerHTML='<div class="empty">Could not load transactions.</div>';
+  return;
+ }
+ if(!data?.length){
+  box.innerHTML='<div class="empty">No transactions yet.</div>';
+  return;
+ }
+
+ box.innerHTML=data.map(item=>{
+  const positive=Number(item.amount)>=0;
+  return `
+   <div class="row">
+    <div>
+     <b>${escapeHTML(item.description||item.transaction_type||"Transaction")}</b><br>
+     <span class="muted">${new Date(item.created_at).toLocaleDateString()}</span>
+    </div>
+    <b style="color:${positive?"#42d68b":"#ff7777"}">
+     ${positive?"+":""}${Number(item.amount).toLocaleString()} Tokens
+    </b>
+   </div>`;
+ }).join("");
+}
+
+/* WATCH HISTORY */
+
+async function loadWatchHistory(){
+ const box=document.getElementById("watchHistory");
+
+ const {data,error}=await db.from("reward_transactions")
+  .select("id,amount,description,created_at")
+  .eq("user_id",currentUser.id)
+  .eq("transaction_type","watch_reward")
+  .order("created_at",{ascending:false})
+  .limit(10);
+
+ if(error){
+  box.innerHTML='<div class="empty">Could not load watch history.</div>';
+  return;
+ }
+ if(!data?.length){
+  box.innerHTML='<div class="empty">No Watch & Earn rewards yet.</div>';
+  return;
+ }
+
+ box.innerHTML=data.map(item=>`
+  <div class="row">
+   <div>
+    <b>🎬 ${escapeHTML(item.description||"Watch & Earn")}</b><br>
+    <span class="muted">${new Date(item.created_at).toLocaleDateString()}</span>
+   </div>
+   <b style="color:#42d68b">+${Number(item.amount).toLocaleString()} Tokens</b>
+  </div>
+ `).join("");
+}
+
+/* WITHDRAW HISTORY */
+
+async function loadWithdrawHistory(){
+ const box=document.getElementById("withdrawHistory");
+
+ const {data,error}=await db.from("withdrawal_requests")
+  .select("id,amount,payout_method,payout_details,status,admin_note,created_at,processed_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(15);
+
+ if(error){
+  box.innerHTML='<div class="empty">Could not load withdrawal history.</div>';
+  return;
+ }
+ if(!data?.length){
+  box.innerHTML='<div class="empty">No withdrawal requests yet.</div>';
+  return;
+ }
+
+ box.innerHTML=data.map(item=>{
+  let details={};
+  try{
+   details=typeof item.payout_details==="string"
+    ?JSON.parse(item.payout_details||"{}")
+    :(item.payout_details||{});
+  }catch(e){}
+
+  return `
+   <div class="row" style="align-items:flex-start">
+    <div>
+     <b>${Number(item.amount).toLocaleString()} Tokens</b><br>
+     <span class="muted">LKR ${moneyFromTokens(item.amount)}</span><br>
+     <span class="muted">${new Date(item.created_at).toLocaleDateString()}</span><br>
+     <span class="muted">${escapeHTML(details.bank_name||item.payout_method||"Bank Transfer")}</span>
+     ${item.admin_note?`<br><span class="muted">Admin: ${escapeHTML(item.admin_note)}</span>`:""}
+    </div>
+    <b class="status">${escapeHTML(item.status||"pending")}</b>
+   </div>`;
+ }).join("");
+}
+
+/* UPDATE USERNAME */
+
+async function saveProfile(){
+ const username=document.getElementById("newUsername").value.trim();
+
+ if(username.length<3){
+  alert("Username must contain at least 3 characters.");
+  return;
+ }
+
+ const {data,error}=await db.from("profiles")
+  .update({username})
+  .eq("id",currentUser.id)
+  .select("username");
+
+ if(error){
+  alert("Could not update username: "+error.message);
+  return;
+ }
+ if(!data?.length){
+  alert("Username was not updated. Please check your profile permissions.");
+  return;
+ }
+
+ await loadProfile();
+ alert("Username updated successfully!");
+}
+
+/* CHANGE PASSWORD */
+
+async function changePassword(){
+ const password=document.getElementById("newPassword").value;
+ const confirmPassword=document.getElementById("confirmPassword").value;
+
+ if(password.length<6){
+  showMessage("passwordMessage","Password must contain at least 6 characters.");
+  return;
+ }
+ if(password!==confirmPassword){
+  showMessage("passwordMessage","Passwords do not match.");
+  return;
+ }
+
+ const {error}=await db.auth.updateUser({password});
+ if(error){
+  showMessage("passwordMessage",error.message);
+  return;
+ }
+
+ document.getElementById("newPassword").value="";
+ document.getElementById("confirmPassword").value="";
+ showMessage("passwordMessage","Password updated successfully!",true);
+}
+
+function showMessage(id,text,success=false){
+ const el=document.getElementById(id);
+ el.style.color=success?"#42d68b":"#ff7777";
+ el.textContent=text;
+}
+
+/* LOGOUT */
+
+async function logout(){
+ if(!confirm("Are you sure you want to logout?"))return;
+
+ const {error}=await db.auth.signOut();
+ if(error){
+  alert(error.message);
+  return;
+ }
+ location.href="login.html";
+}
+
+/* START */
+
+init();
+</script>
+
+</body>
+</html>
