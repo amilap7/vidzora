@@ -1,0 +1,397 @@
+account.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vidzora - My Account</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08080b;color:#fff;font-family:Arial,sans-serif;padding-bottom:30px}
+header{background:#111115;border-bottom:1px solid #292930;padding:17px 18px;display:flex;align-items:center;gap:12px}
+.logo{width:45px;height:45px;object-fit:contain;border-radius:9px}
+.site-name{font-size:23px;font-weight:bold;color:#ff1744}
+.container{max-width:600px;margin:auto;padding:17px}
+.card{background:#141419;border:1px solid #292930;border-radius:15px;padding:18px;margin-bottom:16px}
+.profile{text-align:center;padding:25px 15px}
+.avatar{width:90px;height:90px;border-radius:50%;background:#ff1744;color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:bold;margin:0 auto 13px;border:3px solid #ff536f}
+h2{margin:7px 0;font-size:21px}
+.muted{color:#aaa;font-size:13px}
+.section-title{font-size:17px;font-weight:bold;margin:0 0 16px}
+.balance{font-size:31px;color:#ff1744;font-weight:bold;margin:10px 0}
+.money{font-size:14px;color:#aaa}
+input,select{width:100%;padding:13px;background:#09090d;border:1px solid #333;color:white;border-radius:9px;margin:7px 0 14px;outline:none;font-size:14px}
+input:focus,select:focus{border-color:#ff1744}
+label{font-size:13px;color:#ccc}
+button{border:0;border-radius:9px;padding:13px 16px;background:#ff1744;color:#fff;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.full{width:100%}
+.secondary{background:#292930}
+.danger{background:#a71932}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #292930;font-size:13px;align-items:center}
+.row:last-child{border-bottom:0}
+.empty{text-align:center;color:#999;padding:18px 5px;font-size:13px}
+.status{color:#ff1744;text-transform:capitalize}
+.note{font-size:12px;color:#aaa;line-height:1.6}
+#message{font-size:13px;margin-top:10px;line-height:1.5}
+.divider{border:0;border-top:1px solid #292930;margin:18px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.jpg" class="logo" alt="Vidzora Logo"
+       onerror="this.style.display='none'">
+  <div class="site-name">VIDZORA</div>
+</header>
+<div class="container">
+  <!-- PROFILE -->
+  <div class="card profile">
+    <div class="avatar" id="avatar">V</div>
+    <h2 id="username">Loading...</h2>
+    <div class="muted" id="email">Please wait...</div>
+  </div>
+  <!-- WALLET -->
+  <div class="card">
+    <div class="section-title">💰 My Wallet</div>
+    <div class="balance" id="balance">0 Tokens</div>
+    <div class="money" id="lkrBalance">LKR 0.00</div>
+    <p class="note">Exchange rate: 1,000 Tokens = LKR 100</p>
+    <hr class="divider">
+    <div class="section-title">Recent Transactions</div>
+    <div id="transactions">
+      <div class="empty">Loading transactions...</div>
+    </div>
+  </div>
+  <!-- WITHDRAW -->
+  <div class="card">
+    <div class="section-title">💸 Withdraw Tokens</div>
+    <p class="note">
+      Minimum withdrawal: 10,000 Tokens (LKR 1,000).<br>
+      Payment method: Bank Transfer only.
+    </p>
+    <label>Withdrawal Amount (Tokens)</label>
+    <input id="withdrawAmount" type="number" min="10000"
+           step="1" placeholder="Enter Tokens">
+    <div class="money" id="withdrawValue">You will receive: LKR 0.00</div>
+    <hr class="divider">
+    <div class="section-title">🏦 Bank Details</div>
+    <label>Bank Name</label>
+    <input id="bankName" type="text" placeholder="Enter bank name">
+    <label>Account Holder Name</label>
+    <input id="accountHolder" type="text" placeholder="Account holder name">
+    <label>Account Number</label>
+    <input id="accountNumber" type="text" placeholder="Bank account number">
+    <label>Branch Name</label>
+    <input id="branchName" type="text" placeholder="Bank branch">
+    <button class="full" id="withdrawButton" onclick="submitWithdrawal()">
+      Submit Withdrawal Request
+    </button>
+    <div id="withdrawMessage"></div>
+    <hr class="divider">
+    <div class="section-title">Withdrawal History</div>
+    <div id="withdrawHistory">
+      <div class="empty">Loading withdrawal history...</div>
+    </div>
+  </div>
+  <!-- WATCH HISTORY -->
+  <div class="card">
+    <div class="section-title">🎬 Watch & Earn History</div>
+    <div id="watchHistory">
+      <div class="empty">Loading watch history...</div>
+    </div>
+  </div>
+  <!-- EDIT PROFILE -->
+  <div class="card">
+    <div class="section-title">✏️ Edit Profile</div>
+    <label>Username</label>
+    <input id="newUsername" type="text" maxlength="30"
+           placeholder="Enter username">
+    <button class="full" onclick="saveProfile()">Save Username</button>
+  </div>
+  <!-- PASSWORD -->
+  <div class="card">
+    <div class="section-title">🔒 Change Password</div>
+    <label>New Password</label>
+    <input id="newPassword" type="password" placeholder="New password">
+    <label>Confirm New Password</label>
+    <input id="confirmPassword" type="password" placeholder="Confirm password">
+    <button class="full" onclick="changePassword()">Update Password</button>
+    <div id="passwordMessage"></div>
+  </div>
+  <!-- LOGOUT -->
+  <div class="card">
+    <div class="section-title">🚪 Logout</div>
+    <button class="full danger" onclick="logout()">Logout</button>
+  </div>
+</div>
+<script>
+const SUPABASE_URL = "https://qcqdduvrhqipcuqhlrhs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_u2Cf_WlnX6jK6YuxNYuK9g_rYHpDo8o";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+let walletBalance=0;
+function moneyFromTokens(tokens){
+  return (Number(tokens||0)/10).toLocaleString("en-LK",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+function showMessage(id,text,success=false){
+  const el=document.getElementById(id);
+  el.style.color=success?"#42d68b":"#ff7777";
+  el.textContent=text;
+}
+async function init(){
+  const {data,error}=await db.auth.getUser();
+  if(error || !data.user){
+    location.href="login.html";
+    return;
+  }
+  currentUser=data.user;
+  document.getElementById("email").textContent=currentUser.email||"";
+  await Promise.all([
+    loadProfile(),
+    loadWallet(),
+    loadTransactions(),
+    loadWatchHistory(),
+    loadWithdrawHistory()
+  ]);
+}
+async function loadProfile(){
+  const {data,error}=await db.from("profiles")
+    .select("username")
+    .eq("id",currentUser.id)
+    .maybeSingle();
+  const name=(!error && data?.username)?data.username:"Vidzora User";
+  document.getElementById("username").textContent=name;
+  document.getElementById("newUsername").value=
+    (!error && data?.username)?data.username:"";
+  document.getElementById("avatar").textContent=
+    name.trim().charAt(0).toUpperCase()||"V";
+}
+async function loadWallet(){
+  const {data,error}=await db.from("wallets")
+    .select("balance")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+  if(error){
+    document.getElementById("balance").textContent="Unavailable";
+    document.getElementById("lkrBalance").textContent="Wallet could not load";
+    return;
+  }
+  walletBalance=Number(data?.balance||0);
+  document.getElementById("balance").textContent=
+    walletBalance.toLocaleString()+" Tokens";
+  document.getElementById("lkrBalance").textContent=
+    "LKR "+moneyFromTokens(walletBalance);
+}
+async function loadTransactions(){
+  const box=document.getElementById("transactions");
+  const {data,error}=await db.from("reward_transactions")
+    .select("id,transaction_type,amount,description,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false})
+    .limit(10);
+  if(error){
+    box.innerHTML='<div class="empty">Could not load transactions.</div>';
+    return;
+  }
+  if(!data?.length){
+    box.innerHTML='<div class="empty">No transactions yet.</div>';
+    return;
+  }
+  box.innerHTML=data.map(item=>{
+    const positive=Number(item.amount)>=0;
+    return `
+      <div class="row">
+        <div>
+          <b>${escapeHTML(item.description||item.transaction_type||"Transaction")}</b><br>
+          <span class="muted">${new Date(item.created_at).toLocaleDateString()}</span>
+        </div>
+        <b style="color:${positive?"#42d68b":"#ff7777"}">
+          ${positive?"+":""}${Number(item.amount).toLocaleString()} Tokens
+        </b>
+      </div>`;
+  }).join("");
+}
+async function loadWatchHistory(){
+  const box=document.getElementById("watchHistory");
+  const {data,error}=await db.from("reward_transactions")
+    .select("id,amount,description,created_at")
+    .eq("user_id",currentUser.id)
+    .eq("transaction_type","watch_reward")
+    .order("created_at",{ascending:false})
+    .limit(10);
+  if(error){
+    box.innerHTML='<div class="empty">Could not load watch history.</div>';
+    return;
+  }
+  if(!data?.length){
+    box.innerHTML='<div class="empty">No Watch & Earn rewards yet.</div>';
+    return;
+  }
+  box.innerHTML=data.map(item=>`
+    <div class="row">
+      <div>
+        <b>🎬 Watch & Earn</b><br>
+        <span class="muted">${new Date(item.created_at).toLocaleDateString()}</span>
+      </div>
+      <b style="color:#42d68b">+${Number(item.amount).toLocaleString()} Tokens</b>
+    </div>
+  `).join("");
+}
+document.getElementById("withdrawAmount").addEventListener("input",()=>{
+  const amount=Math.max(0,Number(document.getElementById("withdrawAmount").value)||0);
+  document.getElementById("withdrawValue").textContent=
+    "You will receive: LKR "+moneyFromTokens(amount);
+});
+async function submitWithdrawal(){
+  const amount=Number(document.getElementById("withdrawAmount").value);
+  const bankName=document.getElementById("bankName").value.trim();
+  const accountHolder=document.getElementById("accountHolder").value.trim();
+  const accountNumber=document.getElementById("accountNumber").value.trim();
+  const branchName=document.getElementById("branchName").value.trim();
+  const btn=document.getElementById("withdrawButton");
+  showMessage("withdrawMessage","");
+  if(!Number.isSafeInteger(amount)||amount<10000){
+    showMessage("withdrawMessage","Minimum withdrawal is 10,000 Tokens.");
+    return;
+  }
+  if(amount>walletBalance){
+    showMessage("withdrawMessage","Insufficient wallet balance.");
+    return;
+  }
+  if(!bankName||!accountHolder||!accountNumber||!branchName){
+    showMessage("withdrawMessage","Please fill in all bank details.");
+    return;
+  }
+  if(!confirm("Submit withdrawal request for "+amount.toLocaleString()+" Tokens?"))return;
+  btn.disabled=true;
+  btn.textContent="Submitting...";
+  const {data,error}=await db.rpc("submit_withdrawal",{
+    p_amount:amount,
+    p_bank_name:bankName,
+    p_account_holder:accountHolder,
+    p_account_number:accountNumber,
+    p_branch_name:branchName
+  });
+  btn.disabled=false;
+  btn.textContent="Submit Withdrawal Request";
+  if(error){
+    showMessage("withdrawMessage",error.message);
+    return;
+  }
+  if(!data || data.success!==true){
+    showMessage("withdrawMessage",data?.message||"Could not submit withdrawal request.");
+    return;
+  }
+  showMessage("withdrawMessage","Withdrawal request submitted successfully! Pending admin review.",true);
+  document.getElementById("withdrawAmount").value="";
+  document.getElementById("bankName").value="";
+  document.getElementById("accountHolder").value="";
+  document.getElementById("accountNumber").value="";
+  document.getElementById("branchName").value="";
+  document.getElementById("withdrawValue").textContent="You will receive: LKR 0.00";
+  await loadWithdrawHistory();
+  await loadWallet();
+}
+async function loadWithdrawHistory(){
+  const box=document.getElementById("withdrawHistory");
+  const {data,error}=await db.from("withdrawal_requests")
+    .select("id,amount,payout_method,payout_details,status,admin_note,created_at,processed_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false})
+    .limit(15);
+  if(error){
+    box.innerHTML='<div class="empty">Could not load withdrawal history.</div>';
+    return;
+  }
+  if(!data?.length){
+    box.innerHTML='<div class="empty">No withdrawal requests yet.</div>';
+    return;
+  }
+  box.innerHTML=data.map(item=>{
+    let details={};
+    try{
+      details=typeof item.payout_details==="string"
+        ?JSON.parse(item.payout_details||"{}")
+        :(item.payout_details||{});
+    }catch(e){}
+    return `
+      <div class="row" style="align-items:flex-start">
+        <div>
+          <b>${Number(item.amount).toLocaleString()} Tokens</b><br>
+          <span class="muted">LKR ${moneyFromTokens(item.amount)}</span><br>
+          <span class="muted">${new Date(item.created_at).toLocaleDateString()}</span><br>
+          <span class="muted">${escapeHTML(details.bank_name||"Bank Transfer")}</span>
+          ${item.admin_note?`<br><span class="muted">Admin: ${escapeHTML(item.admin_note)}</span>`:""}
+        </div>
+        <b class="status">${escapeHTML(item.status||"pending")}</b>
+      </div>`;
+  }).join("");
+}
+async function saveProfile(){
+  const username=document.getElementById("newUsername").value.trim();
+  if(username.length<3){
+    alert("Username must contain at least 3 characters.");
+    return;
+  }
+  const {data,error}=await db.from("profiles")
+    .update({username})
+    .eq("id",currentUser.id)
+    .select("username");
+  if(error){
+    alert("Could not update username: "+error.message);
+    return;
+  }
+  if(!data?.length){
+    alert("Username was not updated. Please check your profile permissions.");
+    return;
+  }
+  await loadProfile();
+  alert("Username updated successfully!");
+}
+async function changePassword(){
+  const password=document.getElementById("newPassword").value;
+  const confirmPassword=document.getElementById("confirmPassword").value;
+  if(password.length<6){
+    showMessage("passwordMessage","Password must contain at least 6 characters.");
+    return;
+  }
+  if(password!==confirmPassword){
+    showMessage("passwordMessage","Passwords do not match.");
+    return;
+  }
+  const {error}=await db.auth.updateUser({password});
+  if(error){
+    showMessage("passwordMessage",error.message);
+    return;
+  }
+  document.getElementById("newPassword").value="";
+  document.getElementById("confirmPassword").value="";
+  showMessage("passwordMessage","Password updated successfully!",true);
+}
+async function logout(){
+  if(!confirm("Are you sure you want to logout?"))return;
+  const {error}=await db.auth.signOut();
+  if(error){
+    alert(error.message);
+    return;
+  }
+  location.href="login.html";
+}
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+init();
+</script>
+</body>
+</html>
