@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Vidzora - Withdraw</title>
+<meta name="theme-color" content="#08080b">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{
+ background:radial-gradient(ellipse at top,rgba(255,0,35,.10),transparent 55%),#08080b;
+ color:#fff;min-height:100vh;overflow-x:hidden;padding-bottom:110px
+}
+.header{
+ position:sticky;top:0;z-index:1000;height:70px;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 20px;background:rgba(8,8,11,.97);
+ border-bottom:1px solid rgba(255,23,68,.20);
+ backdrop-filter:blur(18px)
+}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-image{width:43px;height:43px;object-fit:contain;border-radius:9px}
+.logo-text{font-size:25px;font-weight:900;letter-spacing:-1px;color:#fff}
+.logo-text span{color:#ff1744}
+.logo-text small{display:block;font-size:7px;letter-spacing:2px;color:#888;margin-top:1px;font-weight:600}
+.header-right{display:flex;align-items:center;gap:10px}
+.search-btn,.menu-btn{
+ width:40px;height:40px;border:1px solid rgba(255,255,255,.10);
+ border-radius:50%;background:#171116;color:white;
+ display:flex;align-items:center;justify-content:center;cursor:pointer
+}
+.search-btn svg,.menu-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.search-box{display:none;padding:12px 20px;background:#0d0d11;border-bottom:1px solid #25252d}
+.search-box.active{display:block}
+.search-box input{
+ width:100%;padding:14px 17px;background:#18181e;border:1px solid #25252d;
+ border-radius:12px;color:#fff;font-size:15px;outline:none
+}
+.menu-panel{
+ position:fixed;top:70px;right:-310px;width:285px;height:calc(100vh - 70px);
+ background:#101014;z-index:1100;padding:24px 17px;
+ border-left:1px solid rgba(255,255,255,.08);transition:.3s;
+ overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)
+}
+.menu-panel.active{right:0}
+.menu-title{font-size:11px;color:#777;letter-spacing:2px;margin-bottom:18px}
+.menu-link{
+ display:flex;align-items:center;gap:13px;width:100%;padding:14px;
+ margin-bottom:8px;color:#eee;text-decoration:none;background:#19191f;
+ border:1px solid rgba(255,255,255,.025);border-radius:12px;font-size:13px
+}
+.menu-link span{font-size:19px}
+.container{max-width:650px;margin:auto;padding:25px 15px}
+.page-heading{margin-bottom:22px}
+.page-heading h1{font-size:27px;font-weight:900;margin-bottom:8px}
+.subtitle{color:#999;font-size:13px;line-height:1.6}
+.message{
+ display:none;padding:13px;border-radius:12px;margin-bottom:16px;
+ font-size:13px;line-height:1.6;overflow-wrap:anywhere
+}
+.success{background:#183b26;color:#a9ffc0}
+.error{background:#571523;color:#ffc1cc}
+.card{
+ background:linear-gradient(145deg,#15151b,#101014);
+ border:1px solid #292930;border-radius:18px;padding:19px;margin-bottom:17px
+}
+.card h2{font-size:17px;font-weight:800;margin-bottom:17px}
+.balance-card{
+ position:relative;overflow:hidden;
+ background:linear-gradient(135deg,#241018,#121217 70%);
+ border:1px solid rgba(255,23,68,.35)
+}
+.balance-card:after{
+ content:"";position:absolute;width:150px;height:150px;right:-55px;top:-65px;
+ border-radius:50%;background:rgba(255,23,68,.09)
+}
+.balance-label{color:#aaa;font-size:12px}
+.balance{font-size:31px;font-weight:900;color:#ff1744;margin:10px 0;overflow-wrap:anywhere}
+.rate{color:#aaa;font-size:13px}
+.balance-bottom{
+ display:flex;justify-content:space-between;align-items:center;gap:10px;
+ flex-wrap:wrap;margin-top:17px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)
+}
+.balance-bottom span{color:#aaa;font-size:12px}
+.balance-bottom a{color:#ff526f;font-size:12px;text-decoration:none;font-weight:bold}
+.notice{
+ padding:14px;border-radius:12px;background:rgba(255,23,68,.08);
+ border:1px solid rgba(255,23,68,.18);color:#ffc1cc;
+ font-size:12px;line-height:1.8;margin-bottom:18px
+}
+.notice b{color:#fff}
+label{display:block;color:#ccc;font-size:12px;font-weight:bold;margin:15px 0 8px}
+input{
+ width:100%;padding:14px;background:#08080b;border:1px solid #33333b;
+ border-radius:11px;color:#fff;outline:none;font-size:14px;transition:.2s
+}
+input:focus{border-color:#ff1744;box-shadow:0 0 0 3px rgba(255,23,68,.08)}
+input::placeholder{color:#666}
+.primary{
+ width:100%;background:linear-gradient(135deg,#ff1744,#c9002d);
+ color:#fff;padding:16px;border-radius:12px;font-size:14px;font-weight:900;
+ margin-top:22px;border:0;cursor:pointer;box-shadow:0 7px 20px rgba(255,23,68,.17)
+}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.request{background:#0b0b0f;border:1px solid #292930;border-radius:13px;padding:15px;margin-bottom:11px}
+.request-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.amount{font-size:17px;font-weight:900}
+.status{font-size:10px;font-weight:900;padding:7px 10px;border-radius:20px;background:#28282e;color:#fff}
+.pending{background:#49370d;color:#ffdc83}
+.approved{background:#173d29;color:#8effb1}
+.rejected{background:#501624;color:#ff9aaa}
+.paid{background:#173c4c;color:#9de5ff}
+.details{font-size:12px;color:#999;margin-top:11px;line-height:1.8;overflow-wrap:anywhere}
+.empty{text-align:center;color:#888;padding:24px 10px;font-size:13px}
+
+/* ADVERTISEMENT BOX */
+.ad-section{
+ width:100%;max-width:650px;margin:5px auto 22px;padding:0 15px
+}
+.ad-box{
+ min-height:110px;border:1px dashed rgba(255,255,255,.19);
+ border-radius:13px;background:linear-gradient(135deg,#111116,#171017);
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ padding:22px 15px;color:#777;position:relative;overflow:hidden
+}
+.ad-label{
+ position:absolute;top:8px;left:11px;font-size:8px;
+ letter-spacing:1.5px;color:#666
+}
+.ad-content{font-size:12px;line-height:1.6;width:100%}
+.ad-content strong{
+ display:block;color:#aaa;font-size:13px;margin-bottom:4px
+}
+.ad-content iframe,.ad-content img{max-width:100%}
+
+/* BOTTOM NAVIGATION */
+.bottom-nav{
+ position:fixed;left:0;right:0;bottom:0;z-index:1200;width:100%;
+ min-height:75px;display:flex;align-items:center;justify-content:space-around;
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+ background:rgba(13,13,18,.97);border-top:1px solid rgba(255,23,68,.25);
+ backdrop-filter:blur(20px);box-shadow:0 -5px 25px rgba(0,0,0,.3)
+}
+.bottom-nav a{
+ flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:5px;color:#92929c;text-decoration:none;
+ font-size:10px;font-weight:700
+}
+.nav-icon{width:27px;height:27px;display:flex;align-items:center;justify-content:center}
+.nav-icon svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav a.active,.bottom-nav a:hover{color:#ff1744}
+
+@media(min-width:700px){
+ .bottom-nav{left:50%;transform:translateX(-50%);width:min(650px,90%);bottom:15px;border:1px solid rgba(255,23,68,.25);border-radius:22px;padding:8px 15px;min-height:76px}
+ body{padding-bottom:110px}
+}
+@media(max-width:599px){
+ .header{height:62px;padding:0 13px}
+ .logo-image{width:39px;height:39px}
+ .logo-text{font-size:23px}
+ .logo-text small{font-size:6px;letter-spacing:1.7px}
+ .search-btn,.menu-btn{width:37px;height:37px}
+ .menu-panel{top:62px;height:calc(100vh - 62px);width:min(285px,85vw)}
+ .container{padding:22px 13px}
+ .page-heading h1{font-size:24px}
+ .balance{font-size:28px}
+ .bottom-nav{min-height:72px;padding-left:5px;padding-right:5px}
+ .bottom-nav a{font-size:9px}
+ .ad-section{padding:0 13px}
+ .ad-box{min-height:95px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <div class="brand" onclick="window.location.href='index.html'">
+  <img src="logo.jpg" alt="Vidzora Logo" class="logo-image" onerror="this.style.display='none'">
+  <div class="logo-text">Vid<span>zora</span><small>K-DRAMA • SERIES • EPISODES</small></div>
+ </div>
+ <div class="header-right">
+  <button class="search-btn" onclick="toggleSearch()" aria-label="Search">
+   <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+  </button>
+  <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">
+   <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+ </div>
+</header>
+
+<div class="search-box" id="searchBox">
+ <input id="searchInput" type="search" placeholder="Search dramas and episodes..." onkeydown="if(event.key==='Enter') searchSite()">
+</div>
+
+<div class="menu-panel" id="menuPanel">
+ <div class="menu-title">VIDZORA MENU</div>
+ <a href="index.html#latest" class="menu-link"><span>🎬</span> Latest Dramas</a>
+ <a href="index.html#episodes" class="menu-link"><span>▶</span> Latest Episodes</a>
+ <a href="index.html#categories" class="menu-link"><span>📂</span> Categories</a>
+ <a href="wallet.html" class="menu-link"><span>💰</span> My Wallet</a>
+ <a href="withdraw.html" class="menu-link"><span>📤</span> Withdraw</a>
+ <a href="account.html" class="menu-link"><span>👤</span> My Account</a>
+ <a href="account.html" class="menu-link"><span>⚙️</span> Account Settings</a>
+ <a href="login.html" class="menu-link"><span>🔐</span> Login / Signup</a>
+ <a href="admin.html" class="menu-link" id="adminMenuLink" style="display:none"><span>🛠️</span> Admin Panel</a>
+</div>
+
+<main class="container">
+ <div class="page-heading">
+  <h1>🏦 Withdraw Tokens</h1>
+  <p class="subtitle">Withdraw your earnings directly to your bank account. Manage your withdrawal requests below.</p>
+ </div>
+
+ <div id="message" class="message"></div>
+
+ <section class="card balance-card">
+  <h2>💰 Your Wallet</h2>
+  <div class="balance-label">Available Balance</div>
+  <div class="balance" id="balance">Loading...</div>
+  <div class="rate" id="cashValue">Please wait...</div>
+  <div class="balance-bottom">
+   <span>Secure Wallet Balance</span>
+   <a href="wallet.html">View Wallet →</a>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>📤 Bank Transfer Request</h2>
+  <div class="notice">
+   <b>Minimum withdrawal: 10,000 Tokens (LKR 1,000)</b><br>
+   Exchange rate: 1,000 Tokens = LKR 100.<br>
+   Only Bank Transfer is available.<br>
+   Your Tokens are deducted only after Admin approval.
+  </div>
+
+  <form id="withdrawForm">
+   <label for="amount">Withdrawal Amount (Tokens)</label>
+   <input id="amount" type="number" min="10000" step="1" placeholder="Minimum 10000" required>
+
+   <label for="bankName">Bank Name</label>
+   <input id="bankName" maxlength="100" placeholder="Example: Bank of Ceylon" required>
+
+   <label for="accountHolder">Account Holder Name</label>
+   <input id="accountHolder" maxlength="150" placeholder="Name on bank account" required>
+
+   <label for="accountNumber">Account Number</label>
+   <input id="accountNumber" maxlength="50" inputmode="numeric" placeholder="Bank account number" required>
+
+   <label for="branchName">Branch Name</label>
+   <input id="branchName" maxlength="120" placeholder="Bank branch" required>
+
+   <button class="primary" id="submitBtn" type="submit">Submit Withdrawal Request →</button>
+  </form>
+ </section>
+
+ <section class="card">
+  <h2>📋 Withdrawal History</h2>
+  <div id="history"><div class="empty">Loading requests...</div></div>
+ </section>
+</main>
+
+<!-- ADVERTISEMENT BOX -->
+<section class="ad-section" aria-label="Advertisement">
+ <div class="ad-box">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content" id="withdrawAdContent">
+   <strong>Advertisement Space</strong>
+   Your advertisement will appear here.
+  </div>
+ </div>
+</section>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+ <a href="index.html#latest" data-nav="dramas">
+  <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg></span>
+  <span>Dramas</span>
+ </a>
+ <a href="index.html#episodes" data-nav="episodes">
+  <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m10 9 5 3-5 3z"/></svg></span>
+  <span>Episode</span>
+ </a>
+ <a href="index.html#home" data-nav="home">
+  <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10M9 21v-7h6v7"/></svg></span>
+  <span>Home</span>
+ </a>
+ <a href="index.html#trending" data-nav="trending">
+  <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22c4.5 0 7-3 7-7 0-3-2-5-4-7 0 3-1 4-2 5 0-5-3-8-5-10 0 5-3 8-3 12 0 4 3 7 7 7z"/></svg></span>
+  <span>Trending</span>
+ </a>
+ <a href="account.html" data-nav="account">
+  <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/></svg></span>
+  <span>Account</span>
+ </a>
+</nav>
+
+<script>
+/* HEADER CONTROLS */
+function toggleSearch(){
+ const box=document.getElementById("searchBox");
+ box.classList.toggle("active");
+ if(box.classList.contains("active"))document.getElementById("searchInput").focus();
+}
+function toggleMenu(){document.getElementById("menuPanel").classList.toggle("active")}
+function searchSite(){
+ const query=document.getElementById("searchInput").value.trim();
+ if(query)window.location.href="index.html?search="+encodeURIComponent(query);
+}
+document.addEventListener("click",function(e){
+ const panel=document.getElementById("menuPanel");
+ const button=document.querySelector(".menu-btn");
+ if(panel.classList.contains("active")&&!panel.contains(e.target)&&!button.contains(e.target)){
+  panel.classList.remove("active");
+ }
+});
+
+/* BOTTOM NAV ACTIVE STATE */
+document.querySelectorAll(".bottom-nav a").forEach(link=>{
+ link.addEventListener("click",function(){
+  document.querySelectorAll(".bottom-nav a").forEach(item=>item.classList.remove("active"));
+  this.classList.add("active");
+ });
+});
+
+/* SUPABASE */
+const SUPABASE_URL="https://qcqdduvrhqipcuqhlrhs.supabase.co";
+const SUPABASE_KEY="sb_publishable_u2Cf_WlnX6jK6YuxNYuK9g_rYHpDo8o";
+
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let walletBalance=0;
+const $=id=>document.getElementById(id);
+
+function showMessage(text,error=false){
+ const box=$("message");
+ box.textContent=text;
+ box.className="message "+(error?"error":"success");
+ box.style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function formatNumber(value){
+ return Number(value||0).toLocaleString("en-US");
+}
+
+/* LOAD WALLET */
+async function loadWallet(){
+ const {data,error}=await db.from("wallets")
+  .select("balance").eq("user_id",currentUser.id).maybeSingle();
+
+ if(error)throw error;
+
+ walletBalance=Number(data?.balance||0);
+ $("balance").textContent=formatNumber(walletBalance)+" Tokens";
+ $("cashValue").textContent="Estimated value: LKR "+formatNumber(walletBalance/10);
+}
+
+/* SAFE TEXT */
+function safeText(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[char]));
+}
+
+/* RENDER WITHDRAWAL HISTORY */
+function renderHistory(rows){
+ const box=$("history");
+
+ if(!rows||!rows.length){
+  box.innerHTML='<div class="empty">No withdrawal requests yet.</div>';
+  return;
+ }
+
+ box.innerHTML=rows.map(row=>{
+  const status=String(row.status||"pending").toLowerCase();
+  const statusClass=["pending","approved","rejected","paid"].includes(status)?status:"";
+
+  let bankInfo={};
+  try{
+   bankInfo=typeof row.payout_details==="string"
+    ?JSON.parse(row.payout_details||"{}")
+    :(row.payout_details||{});
+  }catch(e){}
+
+  const date=row.created_at?new Date(row.created_at).toLocaleString():"";
+
+  return `
+   <div class="request">
+    <div class="request-top">
+     <div class="amount">${formatNumber(row.amount)} Tokens</div>
+     <span class="status ${statusClass}">${safeText(status.toUpperCase())}</span>
+    </div>
+    <div class="details">
+     Bank: ${safeText(bankInfo.bank_name||"Bank Transfer")}<br>
+     Account Holder: ${safeText(bankInfo.account_holder||"")}<br>
+     Account Number: ${safeText(bankInfo.account_number||"")}<br>
+     Branch: ${safeText(bankInfo.branch_name||"")}<br>
+     Requested: ${safeText(date)}
+     ${row.admin_note?"<br>Admin Note: "+safeText(row.admin_note):""}
+    </div>
+   </div>`;
+ }).join("");
+}
+
+/* LOAD WITHDRAWAL HISTORY */
+async function loadHistory(){
+ const {data,error}=await db.from("withdrawal_requests")
+  .select("id,amount,payout_method,payout_details,status,admin_note,created_at,processed_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(30);
+
+ if(error)throw error;
+ renderHistory(data);
+}
+
+/* ADMIN MENU VISIBILITY */
+async function checkAdmin(){
+ const {data,error}=await db.from("profiles")
+  .select("is_admin").eq("id",currentUser.id).maybeSingle();
+
+ if(error){
+  console.warn("Admin status could not be checked:",error.message);
+  return;
+ }
+
+ if(data?.is_admin===true){
+  $("adminMenuLink").style.display="flex";
+ }
+}
+
+/* SUBMIT WITHDRAWAL */
+$("withdrawForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ if(!currentUser){
+  showMessage("Please log in before submitting a withdrawal request.",true);
+  return;
+ }
+
+ const amount=Number($("amount").value);
+ const bankName=$("bankName").value.trim();
+ const accountHolder=$("accountHolder").value.trim();
+ const accountNumber=$("accountNumber").value.trim();
+ const branchName=$("branchName").value.trim();
+
+ if(!Number.isSafeInteger(amount)||amount<10000){
+  showMessage("Minimum withdrawal is 10,000 Tokens.",true);
+  return;
+ }
+
+ if(amount>walletBalance){
+  showMessage("Insufficient wallet balance.",true);
+  return;
+ }
+
+ if(!bankName||!accountHolder||!accountNumber||!branchName){
+  showMessage("Please complete all bank details.",true);
+  return;
+ }
+
+ const btn=$("submitBtn");
+ btn.disabled=true;
+ btn.textContent="Submitting...";
+
+ try{
+  const {data,error}=await db.rpc("submit_withdrawal",{
+   p_amount:amount,
+   p_bank_name:bankName,
+   p_account_holder:accountHolder,
+   p_account_number:accountNumber,
+   p_branch_name:branchName
+  });
+
+  if(error)throw error;
+
+  if(!data||data.success!==true){
+   throw new Error(data?.message||"Request could not be submitted.");
+  }
+
+  showMessage("Withdrawal request submitted successfully! Status: Pending.");
+  $("withdrawForm").reset();
+
+  await loadWallet();
+  await loadHistory();
+
+ }catch(error){
+  console.error("Withdrawal submission error:",error);
+  showMessage(error.message||"Something went wrong.",true);
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Submit Withdrawal Request →";
+ }
+});
+
+/* WITHDRAW-MAIN ADVERTISEMENT */
+async function loadWithdrawAd(){
+ const container=$("withdrawAdContent");
+ if(!container)return;
+
+ try{
+  const {data,error}=await db
+   .from("ads")
+   .select("ad_code,enabled")
+   .eq("ad_name","WITHDRAW-MAIN")
+   .eq("enabled",true)
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(!data||!data.enabled||!data.ad_code||!data.ad_code.trim()){
+   return;
+  }
+
+  const template=document.createElement("template");
+  template.innerHTML=data.ad_code.trim();
+
+  container.innerHTML="";
+
+  [...template.content.childNodes].forEach(node=>{
+   if(node.nodeName.toLowerCase()==="script"){
+    const script=document.createElement("script");
+
+    [...node.attributes].forEach(attribute=>{
+     script.setAttribute(attribute.name,attribute.value);
+    });
+
+    if(node.src){
+     script.src=node.src;
+     script.async=true;
+    }else{
+     script.textContent=node.textContent;
+    }
+
+    container.appendChild(script);
+   }else{
+    container.appendChild(node.cloneNode(true));
+   }
+  });
+
+ }catch(error){
+  console.warn("WITHDRAW-MAIN ad loading error:",error);
+ }
+}
+
+/* INITIALIZE */
+async function init(){
+ try{
+  if(!window.supabase){
+   throw new Error("Supabase library could not be loaded. Please refresh the page.");
+  }
+
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+
+  currentUser=data.session?.user||null;
+
+  if(!currentUser){
+   location.href="login.html";
+   return;
+  }
+
+  await Promise.all([
+   checkAdmin(),
+   loadWallet(),
+   loadHistory(),
+   loadWithdrawAd()
+  ]);
+
+ }catch(error){
+  console.error("Withdrawal page initialization error:",error);
+
+  showMessage(error.message||"Could not load withdrawal page.",true);
+
+  $("balance").textContent="Unavailable";
+  $("cashValue").textContent="Could not load wallet balance.";
+  $("history").innerHTML='<div class="empty">Could not load withdrawal history.</div>';
+ }
+}
+
+init();
+</script>
+</body>
+</html>
