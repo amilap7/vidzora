@@ -1,0 +1,822 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movies - Vidzora</title>
+<meta name="description" content="Discover Korean, Hollywood and Indian movies on Vidzora.">
+<meta name="theme-color" content="#08080b">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at top,rgba(255,0,35,.10),transparent 55%),#08080b;
+ color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;
+ padding-bottom:110px;overflow-x:hidden
+}
+button,input{font-family:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid #ff1744;outline-offset:3px}
+
+.header{
+ height:70px;position:sticky;top:0;z-index:1000;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 20px;background:rgba(8,8,11,.97);
+ border-bottom:1px solid rgba(255,23,68,.2);
+ backdrop-filter:blur(18px)
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-image{width:43px;height:43px;object-fit:contain;border-radius:9px}
+.logo-text{font-size:25px;font-weight:900;letter-spacing:-1px;color:#fff}
+.logo-text span,.footer-logo span{color:#ff1744}
+.logo-text small{
+ display:block;font-size:7px;letter-spacing:2px;color:#888;
+ margin-top:1px;font-weight:600
+}
+.header-right{display:flex;align-items:center;gap:10px}
+.header-btn{
+ width:40px;height:40px;border:1px solid rgba(255,255,255,.1);
+ border-radius:50%;background:#171116;color:#fff;
+ display:flex;align-items:center;justify-content:center;
+ cursor:pointer;font-size:19px
+}
+.header-btn svg{
+ width:20px;height:20px;stroke:currentColor;
+ fill:none;stroke-width:1.8
+}
+
+.search-box{
+ display:none;padding:12px 18px;background:#0d0d11;
+ border-bottom:1px solid rgba(255,255,255,.07)
+}
+.search-box.active{display:block}
+.search-input{
+ width:100%;padding:14px 17px;border:1px solid #25252d;
+ outline:none;border-radius:12px;background:#18181e;
+ color:#fff;font-size:14px
+}
+.search-input:focus{border-color:#ff1744}
+.search-input::placeholder{color:#777}
+
+.menu-panel{
+ position:fixed;top:70px;right:-310px;width:285px;
+ height:calc(100vh - 70px);background:#101014;z-index:1100;
+ padding:24px 17px;border-left:1px solid rgba(255,255,255,.08);
+ transition:.3s;overflow-y:auto
+}
+.menu-panel.active{right:0}
+.menu-title{font-size:11px;color:#777;letter-spacing:2px;margin-bottom:18px}
+.menu-link{
+ display:flex;align-items:center;gap:13px;padding:14px;
+ margin-bottom:8px;color:#eee;text-decoration:none;
+ background:#19191f;border-radius:12px;font-size:13px;
+ border:1px solid rgba(255,255,255,.025)
+}
+.menu-link span{font-size:19px}
+#adminLink{
+ border:1px solid rgba(255,23,68,.35);
+ background:linear-gradient(135deg,rgba(255,23,68,.18),#17171c)
+}
+
+.container{
+ width:100%;max-width:1200px;margin:auto;padding:25px 18px 35px
+}
+.page-heading{font-size:27px;font-weight:900;margin-bottom:7px}
+.page-heading span{color:#ff1744}
+.page-subtitle{color:#888;font-size:12px;line-height:1.6;margin-bottom:22px}
+
+.category-list{
+ display:flex;gap:9px;overflow-x:auto;padding:2px 1px 15px;
+ scrollbar-width:none
+}
+.category-list::-webkit-scrollbar{display:none}
+.category-btn{
+ flex-shrink:0;padding:10px 16px;border:1px solid #303038;
+ border-radius:25px;background:#17171d;color:#aaa;
+ font-size:11px;font-weight:800;cursor:pointer
+}
+.category-btn.active{background:#ff1744;border-color:#ff1744;color:#fff}
+
+.featured-section{display:none;margin-bottom:25px}
+.featured-card{
+ position:relative;width:100%;min-height:190px;border-radius:15px;
+ overflow:hidden;background:#17171d;border:1px solid #30252b;
+ cursor:pointer
+}
+.featured-card img{
+ position:absolute;width:100%;height:100%;inset:0;
+ object-fit:cover;opacity:.55
+}
+.featured-overlay{
+ position:absolute;inset:0;
+ background:linear-gradient(90deg,rgba(0,0,0,.95),rgba(0,0,0,.2));
+ display:flex;flex-direction:column;justify-content:flex-end;padding:20px
+}
+.featured-label{
+ display:inline-block;width:max-content;background:#ff1744;
+ padding:5px 9px;border-radius:5px;font-size:9px;
+ font-weight:900;margin-bottom:9px
+}
+.featured-title{
+ font-size:23px;font-weight:900;max-width:80%;margin-bottom:6px
+}
+.featured-info{font-size:11px;color:#ddd}
+
+.section-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:20px 0 14px;font-size:19px;font-weight:900
+}
+.section-heading span{color:#ff1744}
+.movie-count{font-size:10px;color:#888;font-weight:normal}
+
+.movie-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:20px 12px
+}
+.movie-card{min-width:0;cursor:pointer}
+.movie-poster{
+ position:relative;width:100%;aspect-ratio:2/3;
+ background:#17171d;border-radius:10px;overflow:hidden;
+ border:1px solid rgba(255,255,255,.08)
+}
+.movie-poster img{
+ width:100%;height:100%;object-fit:cover;display:block;
+ transition:transform .3s
+}
+.movie-card:hover .movie-poster img{transform:scale(1.05)}
+.movie-badge{
+ position:absolute;top:8px;left:8px;background:#ff1744;
+ color:#fff;padding:5px 7px;border-radius:5px;
+ font-size:8px;font-weight:900
+}
+.movie-play{
+ position:absolute;right:9px;bottom:9px;width:36px;height:36px;
+ border-radius:50%;background:#ff1744;display:flex;
+ align-items:center;justify-content:center;font-size:15px;
+ box-shadow:0 3px 12px #0008
+}
+.movie-info{padding:9px 2px 0}
+.movie-title{
+ font-size:12px;font-weight:900;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis
+}
+.movie-meta{
+ font-size:10px;color:#888;margin-top:6px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.movie-category{font-size:9px;color:#ff718a;margin-top:5px}
+
+.empty-state{
+ grid-column:1/-1;text-align:center;padding:45px 15px;
+ background:#15151b;border:1px solid #292930;border-radius:12px;
+ color:#999;font-size:13px;line-height:1.8
+}
+.loading{text-align:center;padding:50px 10px;color:#aaa;font-size:13px}
+.spinner{
+ width:35px;height:35px;border:4px solid #333;
+ border-top-color:#ff1744;border-radius:50%;
+ animation:spin 1s linear infinite;margin:0 auto 15px
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.ad-section{width:100%;max-width:1100px;margin:28px auto;padding:0 18px}
+.ad-box{
+ min-height:100px;border:1px dashed rgba(255,255,255,.19);
+ border-radius:13px;background:#111116;display:flex;
+ align-items:center;justify-content:center;text-align:center;
+ padding:22px;color:#777;position:relative;overflow:hidden
+}
+.ad-label{
+ position:absolute;top:8px;left:11px;font-size:8px;
+ letter-spacing:1.5px;color:#666
+}
+.ad-content{font-size:12px;line-height:1.6;width:100%}
+.ad-content strong{display:block;color:#aaa;font-size:13px;margin-bottom:4px}
+.ad-rendered{width:100%;min-width:0}
+.ad-rendered img,.ad-rendered iframe{max-width:100%}
+
+.footer{
+ border-top:1px solid rgba(255,23,68,.18);
+ padding:25px 18px;text-align:center;color:#777;font-size:10px
+}
+.footer-logo{font-size:22px;color:#fff;font-weight:900;margin-bottom:8px}
+
+.bottom-nav{
+ position:fixed;left:0;right:0;bottom:0;z-index:1200;width:100%;
+ min-height:75px;display:flex;align-items:center;
+ justify-content:space-around;
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+ background:rgba(13,13,18,.97);
+ border-top:1px solid rgba(255,23,68,.25);
+ backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+ box-shadow:0 -8px 25px rgba(0,0,0,.35)
+}
+.bottom-nav a{
+ flex:1;min-width:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:5px;
+ color:#92929c;text-decoration:none;font-size:10px;
+ font-weight:700;padding:5px 2px
+}
+.bottom-nav .nav-icon{
+ width:27px;height:27px;display:flex;
+ align-items:center;justify-content:center
+}
+.bottom-nav .nav-icon svg{
+ width:27px;height:27px;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
+}
+.bottom-nav a:hover,.bottom-nav a.active{color:#ff1744}
+.bottom-nav a.active .nav-icon svg{stroke-width:2.3}
+
+@media(min-width:700px){
+ .header{padding:0 30px}
+ .movie-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 18px}
+ .bottom-nav{
+  left:50%;right:auto;transform:translateX(-50%);
+  width:min(650px,90%);bottom:15px;
+  border:1px solid rgba(255,23,68,.25);border-radius:22px;
+  padding:8px 15px;min-height:76px
+ }
+}
+@media(min-width:1000px){
+ .movie-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:599px){
+ .header{height:62px;padding:0 13px}
+ .logo-image{width:39px;height:39px}
+ .logo-text{font-size:23px}
+ .header-btn{width:37px;height:37px}
+ .menu-panel{top:62px;height:calc(100vh - 62px);width:min(285px,85vw)}
+ .container{padding:20px 13px 30px}
+ .page-heading{font-size:24px}
+ .bottom-nav{min-height:72px;padding-left:5px;padding-right:5px}
+ .bottom-nav a{font-size:9px}
+ .bottom-nav .nav-icon svg{width:27px;height:27px}
+ .ad-section{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;transition:none!important;animation:none!important
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <a class="brand" href="index.html">
+  <img src="logo.jpg" alt="Vidzora Logo" class="logo-image"
+   onerror="this.style.display='none'">
+  <div class="logo-text">Vid<span>zora</span>
+   <small>MOVIES • DRAMA • ENTERTAINMENT</small>
+  </div>
+ </a>
+
+ <div class="header-right">
+  <button class="header-btn" onclick="toggleSearch()" aria-label="Search">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="10.8" cy="10.8" r="6.8"></circle>
+    <path d="m16 16 5 5"></path>
+   </svg>
+  </button>
+  <button class="header-btn" onclick="toggleMenu()" aria-label="Menu">☰</button>
+ </div>
+</header>
+
+<div class="search-box" id="searchBox">
+ <input id="searchInput" class="search-input" type="search"
+  placeholder="Search movies..." autocomplete="off">
+</div>
+
+<div class="menu-panel" id="menuPanel">
+ <div class="menu-title">VIDZORA MENU</div>
+ <a href="index.html#latest" class="menu-link" onclick="closeMenu()"><span>🎬</span> Latest Dramas</a>
+ <a href="movies.html" class="menu-link" onclick="closeMenu()"><span>🎥</span> Movies</a>
+ <a href="index.html#categories" class="menu-link" onclick="closeMenu()"><span>☷</span> Categories</a>
+ <a href="wallet.html" class="menu-link"><span>▣</span> Wallet</a>
+ <a href="withdraw.html" class="menu-link"><span>↗</span> Withdraw</a>
+ <a href="account.html" class="menu-link"><span>♙</span> Account Settings</a>
+ <a href="login.html" class="menu-link"><span>♙</span> Login</a>
+ <a href="signup.html" class="menu-link"><span>＋</span> Create Account</a>
+ <a href="add-video.html" id="adminLink" class="menu-link" style="display:none"><span>⚙</span> Admin Panel</a>
+</div>
+
+<main class="container">
+
+ <h1 class="page-heading">Explore <span>Movies</span></h1>
+ <p class="page-subtitle">Discover Korean, Hollywood and Indian movies on Vidzora.</p>
+
+ <div class="category-list" id="categoryList">
+  <button class="category-btn active" data-category="All">All Movies</button>
+  <button class="category-btn" data-category="Korean Movies">Korean Movies</button>
+  <button class="category-btn" data-category="Hollywood Movies">Hollywood</button>
+  <button class="category-btn" data-category="Indian Movies">Indian Movies</button>
+ </div>
+
+ <section class="featured-section" id="featuredSection">
+  <div class="section-heading">Featured <span>Movie</span></div>
+  <div id="featuredMovie"></div>
+ </section>
+
+ <div class="section-heading">
+  <div>All <span>Movies</span></div>
+  <div class="movie-count" id="movieCount">Loading...</div>
+ </div>
+
+ <div id="loading" class="loading">
+  <div class="spinner"></div>
+  Loading movies...
+ </div>
+
+ <div class="movie-grid" id="movieGrid" style="display:none"></div>
+
+</main>
+
+<section class="ad-section" aria-label="Advertisement">
+ <div class="ad-box" id="movieAdBox">
+  <span class="ad-label">ADVERTISEMENT</span>
+  <div class="ad-content" id="movieAdContent">
+   <strong>Advertisement Space</strong>
+   Your advertisement will appear here.
+  </div>
+ </div>
+</section>
+
+<footer class="footer">
+ <div class="footer-logo">Vid<span>zora</span></div>
+ <p>Movies • Korean Dramas • Entertainment</p>
+ <p style="margin-top:12px">© 2026 Vidzora. All rights reserved.</p>
+</footer>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+
+ <a href="index.html#latest" data-nav="drama">
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="15" rx="2"></rect>
+    <path d="M3 9h18M8 5l2 4M14 5l2 4M5 2l3 3M13 2l3 3"></path>
+   </svg>
+  </span>
+  <span>Drama</span>
+ </a>
+
+ <a href="movies.html" class="active" data-nav="movie">
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+    <path d="m10 8 6 4-6 4z"></path>
+   </svg>
+  </span>
+  <span>Movie</span>
+ </a>
+
+ <a href="index.html#home" data-nav="home">
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <path d="m3 10 9-7 9 7"></path>
+    <path d="M5 9v11h14V9M9 20v-7h6v7"></path>
+   </svg>
+  </span>
+  <span>Home</span>
+ </a>
+
+ <a href="index.html#trending" data-nav="trending">
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <path d="M12 22c4.5 0 8-3.2 8-7.5-3.1-5.3-4.3-6.1-4.5-8.5-.2 2.5-1.4 3.6-2.5 4.3C12.5 6.2 10.5 3.5 8 2 8.5 6.5 5 9.2 4 13.2 3 17.8 6.5 22 12 22Z"></path>
+   </svg>
+  </span>
+  <span>Trending</span>
+ </a>
+
+ <a href="account.html" data-nav="account">
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4"></circle>
+    <path d="M4 21c.5-4.2 3.5-6.5 8-6.5s7.5 2.3 8 6.5"></path>
+   </svg>
+  </span>
+  <span>Account</span>
+ </a>
+
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* SUPABASE */
+const SUPABASE_URL="https://qcqdduvrhqipcuqhlrhs.supabase.co";
+const SUPABASE_KEY="sb_publishable_u2Cf_WlnX6jK6YuxNYuK9g_rYHpDo8o";
+
+let supabaseClient=null;
+
+if(window.supabase){
+ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}
+
+let allMovies=[];
+let activeCategory="All";
+let searchTerm="";
+
+/* MENU */
+function toggleMenu(){
+ document.getElementById("menuPanel").classList.toggle("active");
+}
+
+function closeMenu(){
+ document.getElementById("menuPanel").classList.remove("active");
+}
+
+/* SEARCH */
+function toggleSearch(){
+ const box=document.getElementById("searchBox");
+ box.classList.toggle("active");
+
+ if(box.classList.contains("active")){
+  document.getElementById("searchInput").focus();
+ }
+}
+
+/* CLOSE MENU OUTSIDE */
+document.addEventListener("click",function(event){
+ const menu=document.getElementById("menuPanel");
+ const button=document.querySelectorAll(".header-btn")[1];
+
+ if(menu.classList.contains("active")&&
+    !menu.contains(event.target)&&
+    !button.contains(event.target)){
+  closeMenu();
+ }
+});
+
+/* ADMIN CHECK */
+async function checkAdmin(){
+ const adminLink=document.getElementById("adminLink");
+ if(!adminLink||!supabaseClient)return;
+
+ adminLink.style.display="none";
+
+ try{
+  const {data,error}=await supabaseClient.auth.getSession();
+
+  if(error||!data?.session)return;
+
+  const email=String(data.session.user?.email||"")
+   .trim().toLowerCase();
+
+  if(email==="akila2003sadaruwan@gmail.com"){
+   adminLink.style.display="flex";
+  }
+ }catch(error){
+  console.error("Admin check:",error);
+ }
+}
+
+/* SAFE IMAGE */
+function safeImage(url){
+ const value=String(url||"").trim();
+
+ if(/^https?:\/\//i.test(value)){
+  return value;
+ }
+
+ return "https://placehold.co/500x750/15151a/ffffff?text=Vidzora+Movie";
+}
+
+/* MOVIE INFORMATION */
+function getMovieInfo(movie){
+ return [
+  movie.year||"",
+  movie.genre||"",
+  movie.duration||""
+ ].filter(Boolean).join(" • ");
+}
+
+/* OPEN MOVIE DETAILS PAGE */
+function openMovie(movie){
+ if(!movie||movie.id===undefined||movie.id===null){
+  alert("Movie details are unavailable.");
+  return;
+ }
+
+ location.href="movie.html?id="+encodeURIComponent(String(movie.id));
+}
+
+/* FEATURED MOVIE */
+function renderFeatured(){
+ const section=document.getElementById("featuredSection");
+ const container=document.getElementById("featuredMovie");
+
+ const featured=allMovies.find(movie=>movie.featured===true);
+
+ if(!featured){
+  section.style.display="none";
+  container.innerHTML="";
+  return;
+ }
+
+ section.style.display="block";
+
+ const card=document.createElement("div");
+ card.className="featured-card";
+ card.setAttribute("role","link");
+ card.setAttribute("tabindex","0");
+ card.setAttribute("aria-label","View "+(featured.title||"featured movie"));
+
+ const image=document.createElement("img");
+ image.src=safeImage(featured.banner||featured.poster);
+ image.alt=featured.title||"Featured movie";
+
+ image.onerror=function(){
+  this.onerror=null;
+  this.src=safeImage(featured.poster);
+ };
+
+ const overlay=document.createElement("div");
+ overlay.className="featured-overlay";
+
+ const badge=document.createElement("span");
+ badge.className="featured-label";
+ badge.textContent="FEATURED MOVIE";
+
+ const title=document.createElement("div");
+ title.className="featured-title";
+ title.textContent=featured.title||"Featured Movie";
+
+ const info=document.createElement("div");
+ info.className="featured-info";
+ info.textContent=getMovieInfo(featured);
+
+ overlay.append(badge,title,info);
+ card.append(image,overlay);
+
+ card.addEventListener("click",()=>openMovie(featured));
+ card.addEventListener("keydown",event=>{
+  if(event.key==="Enter"||event.key===" "){
+   event.preventDefault();
+   openMovie(featured);
+  }
+ });
+
+ container.innerHTML="";
+ container.appendChild(card);
+}
+
+/* MOVIE CARDS */
+function renderMovies(){
+ const grid=document.getElementById("movieGrid");
+ const loading=document.getElementById("loading");
+
+ loading.style.display="none";
+ grid.style.display="grid";
+ grid.innerHTML="";
+
+ const filtered=allMovies.filter(movie=>{
+  const categoryMatch=
+   activeCategory==="All"||movie.category===activeCategory;
+
+  const text=[
+   movie.title,
+   movie.category,
+   movie.genre,
+   movie.year
+  ].join(" ").toLowerCase();
+
+  const searchMatch=!searchTerm||text.includes(searchTerm);
+
+  return categoryMatch&&searchMatch;
+ });
+
+ document.getElementById("movieCount").textContent=
+  filtered.length+" Movies";
+
+ if(!filtered.length){
+  const empty=document.createElement("div");
+  empty.className="empty-state";
+
+  empty.textContent=allMovies.length
+   ?"No movies found. Try another category or search."
+   :"No movies available yet. Please check again later.";
+
+  grid.appendChild(empty);
+  return;
+ }
+
+ filtered.forEach(movie=>{
+  const card=document.createElement("article");
+  card.className="movie-card";
+  card.setAttribute("role","link");
+  card.setAttribute("tabindex","0");
+  card.setAttribute("aria-label","View "+(movie.title||"movie"));
+
+  const poster=document.createElement("div");
+  poster.className="movie-poster";
+
+  const image=document.createElement("img");
+  image.src=safeImage(movie.poster||movie.banner);
+  image.alt=movie.title||"Movie";
+  image.loading="lazy";
+
+  image.onerror=function(){
+   this.onerror=null;
+   this.src="https://placehold.co/500x750/15151a/ffffff?text=Vidzora";
+  };
+
+  poster.appendChild(image);
+
+  if(movie.trending){
+   const badge=document.createElement("span");
+   badge.className="movie-badge";
+   badge.textContent="TRENDING";
+   poster.appendChild(badge);
+  }else if(movie.featured){
+   const badge=document.createElement("span");
+   badge.className="movie-badge";
+   badge.textContent="FEATURED";
+   poster.appendChild(badge);
+  }
+
+  const play=document.createElement("div");
+  play.className="movie-play";
+  play.textContent="▶";
+  poster.appendChild(play);
+
+  const info=document.createElement("div");
+  info.className="movie-info";
+
+  const title=document.createElement("div");
+  title.className="movie-title";
+  title.textContent=movie.title||"Untitled Movie";
+
+  const meta=document.createElement("div");
+  meta.className="movie-meta";
+  meta.textContent=getMovieInfo(movie)||"Vidzora Movie";
+
+  const category=document.createElement("div");
+  category.className="movie-category";
+  category.textContent=movie.category||"Movie";
+
+  info.append(title,meta,category);
+  card.append(poster,info);
+
+  card.addEventListener("click",()=>openMovie(movie));
+
+  card.addEventListener("keydown",event=>{
+   if(event.key==="Enter"||event.key===" "){
+    event.preventDefault();
+    openMovie(movie);
+   }
+  });
+
+  grid.appendChild(card);
+ });
+}
+
+/* LOAD MOVIES */
+async function loadMovies(){
+ const loading=document.getElementById("loading");
+
+ if(!supabaseClient){
+  loading.textContent="Unable to connect to Supabase. Please refresh.";
+  return;
+ }
+
+ try{
+  const {data,error}=await supabaseClient
+   .from("movies")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  allMovies=Array.isArray(data)?data:[];
+
+  renderFeatured();
+  renderMovies();
+
+ }catch(error){
+  console.error("Movies loading error:",error);
+
+  loading.textContent=
+   "Unable to load movies. Please refresh the page.";
+
+  document.getElementById("movieCount").textContent="0 Movies";
+ }
+}
+
+/* CATEGORY FILTER */
+function setupCategories(){
+ document.querySelectorAll(".category-btn").forEach(button=>{
+  button.addEventListener("click",function(){
+   document.querySelectorAll(".category-btn").forEach(item=>{
+    item.classList.remove("active");
+   });
+
+   this.classList.add("active");
+   activeCategory=this.dataset.category;
+
+   renderMovies();
+  });
+ });
+}
+
+/* SEARCH FILTER */
+document.getElementById("searchInput").addEventListener("input",function(){
+ searchTerm=this.value.trim().toLowerCase();
+ renderMovies();
+});
+
+/* PAGE AD: MOVIES-MAIN */
+async function loadPageAd(){
+ const container=document.getElementById("movieAdContent");
+ const box=document.getElementById("movieAdBox");
+
+ if(!container||!supabaseClient)return;
+
+ try{
+  const {data,error}=await supabaseClient
+   .from("ads")
+   .select("ad_code,enabled")
+   .eq("ad_name","MOVIES-MAIN")
+   .eq("enabled",true)
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(!data||data.enabled!==true||
+     !data.ad_code||!data.ad_code.trim()){
+   return;
+  }
+
+  container.innerHTML="";
+  container.className="ad-rendered";
+
+  const template=document.createElement("template");
+  template.innerHTML=data.ad_code.trim();
+
+  const nodes=Array.from(template.content.childNodes);
+
+  nodes.forEach(node=>{
+   if(node.nodeName.toLowerCase()==="script")return;
+   container.appendChild(node.cloneNode(true));
+  });
+
+  const scripts=template.content.querySelectorAll("script");
+
+  scripts.forEach(oldScript=>{
+   const script=document.createElement("script");
+
+   Array.from(oldScript.attributes).forEach(attr=>{
+    script.setAttribute(attr.name,attr.value);
+   });
+
+   if(oldScript.src){
+    script.src=oldScript.src;
+    script.async=oldScript.async;
+   }else{
+    script.textContent=oldScript.textContent;
+   }
+
+   container.appendChild(script);
+  });
+
+  box.style.borderStyle="solid";
+  box.style.borderColor="rgba(255,255,255,.08)";
+  box.style.background="transparent";
+
+ }catch(error){
+  console.warn("Movies ad load error:",error);
+ }
+}
+
+/* AUTH STATE */
+if(supabaseClient){
+ supabaseClient.auth.onAuthStateChange(function(){
+  setTimeout(checkAdmin,100);
+ });
+}
+
+/* START */
+async function init(){
+ setupCategories();
+
+ if(!supabaseClient){
+  document.getElementById("loading").textContent=
+   "Unable to connect to Supabase.";
+  return;
+ }
+
+ await Promise.all([
+  checkAdmin(),
+  loadMovies(),
+  loadPageAd()
+ ]);
+}
+
+init();
+</script>
+
+</body>
+</html>
